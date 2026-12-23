@@ -32,6 +32,7 @@ import { addDaysYmd, formatDayMonthInstant, formatShortDate } from '../lib/dates
 import { centsToInput, formatCents, parseAmountToCents } from '../lib/money'
 import { normalizeText } from '../lib/text'
 import { useUrlOverlay } from '../hooks/useUrlOverlay'
+import { photosEnabled } from '../firebase/config'
 import { ReceiptField } from '../receipts/ReceiptField'
 import { ReceiptViewer } from '../receipts/ReceiptViewer'
 import { compressPhoto, PhotoTooLargeError } from '../receipts/compress'
@@ -214,7 +215,7 @@ export function ExpenseForm({ expense, history, onDone }: ExpenseFormProps) {
   function save(deductibleAnswer?: boolean) {
     if (!canSave || cents === null || !categoryId) return
     const finalDeductible = special === 'deductible' ? (deductibleAnswer ?? deductible) : null
-    const check = checkSave({ special, deductible: finalDeductible, warrantyUntil, hasReceipt })
+    const check = checkSave({ special, deductible: finalDeductible, warrantyUntil, hasReceipt: hasReceipt || !photosEnabled })
     if (check === 'askDeductible') {
       setAskDeductible(true)
       return
@@ -582,21 +583,23 @@ export function ExpenseForm({ expense, history, onDone }: ExpenseFormProps) {
       </div>
 
       {/* 7. Receipt */}
-      <div className={styles.field}>
-        <span className={styles.label}>{copy.expense.receipt}</span>
-        <ReceiptField
-          preview={receipt}
-          onPhoto={(photo) => setReceiptDraft({ type: 'set', photo })}
-          onRemove={() => setReceiptDraft({ type: 'remove' })}
-          onOpen={() => viewer.open('1')}
-        />
-      </div>
+      {photosEnabled && (
+        <div className={styles.field}>
+          <span className={styles.label}>{copy.expense.receipt}</span>
+          <ReceiptField
+            preview={receipt}
+            onPhoto={(photo) => setReceiptDraft({ type: 'set', photo })}
+            onRemove={() => setReceiptDraft({ type: 'remove' })}
+            onOpen={() => viewer.open('1')}
+          />
+        </div>
+      )}
 
       {/* Health expenses: 730 */}
       {showDeductible && (
         <Switch
           label={copy.expense.deductible}
-          hint={copy.expense.deductibleHint}
+          hint={photosEnabled ? copy.expense.deductibleHint : copy.expense.deductibleHintNoPhotos}
           checked={deductible === true}
           onChange={setDeductible}
         />
@@ -607,7 +610,7 @@ export function ExpenseForm({ expense, history, onDone }: ExpenseFormProps) {
         <div className={styles.field}>
           <Switch
             label={copy.expense.warranty}
-            hint={copy.expense.warrantyHint}
+            hint={photosEnabled ? copy.expense.warrantyHint : copy.expense.warrantyHintNoPhotos}
             checked={warrantyUntil !== null}
             onChange={(on) => setWarrantyUntil(on ? defaultWarrantyUntil(date) : null)}
           />

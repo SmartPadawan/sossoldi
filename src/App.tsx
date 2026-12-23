@@ -48,6 +48,7 @@ const ShortcutsScreen = lazy(() =>
   import('./screens/more/ShortcutsScreen').then((m) => ({ default: m.ShortcutsScreen })),
 )
 const BackupScreen = lazy(() => import('./screens/more/BackupScreen').then((m) => ({ default: m.BackupScreen })))
+const NewsScreen = lazy(() => import('./screens/more/NewsScreen').then((m) => ({ default: m.NewsScreen })))
 const ReportsScreen = lazy(() => import('./screens/ReportsScreen').then((m) => ({ default: m.ReportsScreen })))
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -85,6 +86,7 @@ const router = createBrowserRouter([
       { path: 'altro/ricorrenti', element: <Lazy><RecurringScreen /></Lazy> },
       { path: 'altro/bilancio', element: <Lazy><BilancioScreen /></Lazy> },
       { path: 'altro/scorciatoie', element: <Lazy><ShortcutsScreen /></Lazy> },
+      { path: 'altro/novita', element: <Lazy><NewsScreen /></Lazy> },
       { path: 'altro/report', element: <Lazy><ReportsScreen /></Lazy> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

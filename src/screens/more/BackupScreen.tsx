@@ -8,6 +8,7 @@ import { copy, fill } from '../../copy/it'
 import { buildBackup, downloadBackup } from '../../data/backup'
 import { useData } from '../../data/data-context'
 import { NotABackupError, parseBackup, type BackupFile } from '../../data/restorePlan'
+import { photosEnabled } from '../../firebase/config'
 import { formatDayMonthInstant } from '../../lib/dates'
 import styles from '../MoreScreen.module.css'
 import { SettingsPage } from './SettingsPage'
@@ -133,7 +134,7 @@ function BackupCard() {
           onConfirm={() => void restore(toRestore)}
           onCancel={() => setToRestore(null)}
         >
-          <p className={styles.muted}>{copy.more.restorePhotosNote}</p>
+          {photosEnabled && <p className={styles.muted}>{copy.more.restorePhotosNote}</p>}
         </ConfirmDialog>
       )}
     </>

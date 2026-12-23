@@ -12,6 +12,7 @@ import { AnimatePresence } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useCurrentUser } from '../auth/auth-context'
+import { photosEnabled } from '../firebase/config'
 import { CarDocumentThumb } from '../cars/CarDocumentField'
 import documentStyles from '../cars/CarDocuments.module.css'
 import { CarDeadlinesSection } from '../cars/CarDeadlinesSection'
@@ -422,16 +423,18 @@ export function CarDetailScreen() {
         </>
       )}
 
-      <section aria-labelledby="car-documents" className={documentStyles.section}>
-        <h2 id="car-documents" className={styles.sectionTitle}>
-          {copy.cars.documents}
-        </h2>
-        <ul className={documentStyles.thumbs}>
-          {CAR_DOCUMENTS.map((slot) => (
-            <CarDocumentThumb key={slot} car={car} slot={slot} />
-          ))}
-        </ul>
-      </section>
+      {photosEnabled && (
+        <section aria-labelledby="car-documents" className={documentStyles.section}>
+          <h2 id="car-documents" className={styles.sectionTitle}>
+            {copy.cars.documents}
+          </h2>
+          <ul className={documentStyles.thumbs}>
+            {CAR_DOCUMENTS.map((slot) => (
+              <CarDocumentThumb key={slot} car={car} slot={slot} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className={styles.tools}>
         <Button variant="soft" onClick={() => overlay.open('modifica')}>

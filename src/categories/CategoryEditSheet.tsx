@@ -11,6 +11,7 @@ import { Sheet } from '../components/Sheet'
 import { Switch } from '../components/Switch'
 import { useToast } from '../components/toast-context'
 import { copy, fill } from '../copy/it'
+import { photosEnabled } from '../firebase/config'
 import {
   createCategory,
   executeCategoryDeletion,
@@ -334,7 +335,8 @@ export function CategoryEditSheet({ category, parent, onClose }: CategoryEditShe
               </Chip>
             ))}
           </div>
-          <p className={styles.hint}>{copy.categories.specialHint[special ?? 'inherit']}</p>
+          <p className={styles.hint}>{copy.categories.specialHint[special ?? 'inherit']}
+            {photosEnabled && (special === 'deductible' || special === 'warranty') && ` ${copy.categories.specialNeedsReceipt}`}</p>
         </fieldset>
 
         <fieldset className={styles.fieldset}>

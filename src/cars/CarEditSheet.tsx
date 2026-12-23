@@ -11,6 +11,7 @@ import { useToast } from '../components/toast-context'
 import { copy, fill } from '../copy/it'
 import { createCar, newCarId, updateCar, type CarPhotoChanges } from '../data/cars'
 import { useData } from '../data/data-context'
+import { photosEnabled } from '../firebase/config'
 import { CAR_DOCUMENTS, type Car, type CarDocument } from '../data/types'
 import styles from '../categories/CategoryEditSheet.module.css'
 import { formatShortDate } from '../lib/dates'
@@ -209,19 +210,21 @@ export function CarEditSheet({ car, onClose, onCreated }: CarEditSheetProps) {
           />
         </label>
 
-        <fieldset className={styles.fieldset}>
-          <legend className={styles.label}>{copy.cars.documents}</legend>
-          <p className={styles.hint}>{copy.cars.documentsHint}</p>
-          {CAR_DOCUMENTS.map((slot) => (
-            <CarDocumentField
-              key={slot}
-              car={car}
-              slot={slot}
-              draft={photos[slot] ?? KEEP}
-              onChange={(next) => setPhotos((current) => ({ ...current, [slot]: next }))}
-            />
-          ))}
-        </fieldset>
+        {photosEnabled && (
+          <fieldset className={styles.fieldset}>
+            <legend className={styles.label}>{copy.cars.documents}</legend>
+            <p className={styles.hint}>{copy.cars.documentsHint}</p>
+            {CAR_DOCUMENTS.map((slot) => (
+              <CarDocumentField
+                key={slot}
+                car={car}
+                slot={slot}
+                draft={photos[slot] ?? KEEP}
+                onChange={(next) => setPhotos((current) => ({ ...current, [slot]: next }))}
+              />
+            ))}
+          </fieldset>
+        )}
       </form>
     </Sheet>
   )

@@ -319,6 +319,7 @@ export const copy = {
     // Categories set as "Detraibile (730)" in Altro › Categorie.
     deductible: 'Detraibile (730)',
     deductibleHint: 'Finisce nel foglio 730 del report annuale. Serve lo scontrino.',
+    deductibleHintNoPhotos: 'Finisce nel foglio 730 del report annuale. Lo scontrino tienilo da parte.',
     deductibleNeedsReceipt: 'Per il 730 serve lo scontrino: aggiungi la foto prima di salvare.',
     deductibleAskTitle: 'Non è detraibile?',
     deductibleAskMessage:
@@ -329,6 +330,7 @@ export const copy = {
     warranty: 'In garanzia',
     warrantyHint: 'Compare in Altro › Garanzie fino alla scadenza. Serve lo scontrino.',
     warrantyUntil: 'Fino al',
+    warrantyHintNoPhotos: 'Compare in Altro › Garanzie fino alla scadenza. Lo scontrino tienilo da parte.',
     warrantyNeedsReceipt: 'Per la garanzia serve lo scontrino: aggiungi la foto prima di salvare.',
   },
 
@@ -944,7 +946,9 @@ export const copy = {
     title: 'Garanzie',
     back: 'Altro',
     menuHint: 'Acquisti ancora coperti, con lo scontrino pronto',
+    menuHintNoPhotos: 'Acquisti ancora coperti, con la scadenza',
     intro: 'Gli acquisti segnati “In garanzia”. Tocca una spesa per vedere lo scontrino.',
+    introNoPhotos: 'Gli acquisti segnati “In garanzia”. Tocca una spesa per vedere i dettagli.',
     active: 'In garanzia',
     expired: 'Scadute',
     until: 'Garanzia fino al {data}',
@@ -1266,10 +1270,11 @@ export const copy = {
     specialHint: {
       none: 'Le spese di questa categoria non hanno né detrazione né garanzia.',
       deductible:
-        'Per salute, bonus mobili, ristrutturazioni…: ogni spesa si può segnare detraibile e finisce nel foglio 730 del report annuale. Serve lo scontrino.',
-      warranty: 'Per gli acquisti: ogni spesa si può segnare “In garanzia”, con la scadenza. Serve lo scontrino.',
+        'Per salute, bonus mobili, ristrutturazioni…: ogni spesa si può segnare detraibile e finisce nel foglio 730 del report annuale.',
+      warranty: 'Per gli acquisti: ogni spesa si può segnare “In garanzia”, con la scadenza.',
       inherit: 'Vale la scelta della categoria principale.',
     },
+    specialNeedsReceipt: 'Serve lo scontrino.',
     animationInherit: 'Come la categoria',
     animationDefault: 'Predefinita',
     budget: 'Budget mensile',
@@ -1494,6 +1499,8 @@ export const copy = {
     back: 'Altro',
     intro:
       'Il 1° di ogni mese preparo su Google Drive il report del mese prima (e il 1° gennaio quello dell’anno), con le foto degli scontrini.',
+    introNoPhotos:
+      'Il 1° di ogni mese preparo su Google Drive il report del mese prima (e il 1° gennaio quello dell’anno).',
     folder: 'Apri la cartella su Drive',
     monthly: 'Ultimo report mensile',
     yearly: 'Ultimo report annuale',
@@ -1513,17 +1520,62 @@ export const copy = {
     // Houses other than the owner's: the script runs on the owner's account.
     errorHintGuest: 'Chi gestisce l’app ha ricevuto un’email e lo rilancerà.',
     emptyTitle: 'Ancora nessun report',
-    empty: 'Quando attivi lo script di Google (SETUP.md, “Report su Drive”) qui compaiono i link ai report.',
+    empty: 'Quando attivi lo script di Google qui compaiono i link ai report. Come si fa è scritto qui sotto.',
     emptyGuest: 'Il 1° del mese qui compare il primo report. La cartella su Drive la trovi in “Condivisi con me”.',
     guestFolderHint: 'La cartella è condivisa con te: su Drive la trovi in “Condivisi con me” e puoi aggiungerla al tuo Drive.',
     offline: 'Senza rete ti mostro l’ultimo stato che conosco.',
     loadFailed: 'Non riesco a leggere lo stato dei report.',
     retry: 'Riprova',
+    // The Google script, for whoever manages the installation.
+    script: {
+      upToDate: 'Lo script dei report è aggiornato',
+      installTitle: 'Attiva i report',
+      installIntro: 'Li prepara uno script nel tuo account Google. Si installa una volta sola: apri questa pagina dal computer.',
+      installSteps: [
+        'Apri Google Apps Script e crea un nuovo progetto. Chiamalo “So’ssoldi – Report”.',
+        'Tocca “Copia lo script”, poi incollalo in Codice.gs al posto di quello che c’è.',
+        'In Impostazioni progetto spunta “Mostra il file manifest”. Tocca “Copia appsscript.json” e incollalo nel file con quel nome.',
+        'Salva, scegli la funzione verificaAccesso e premi Esegui: Google ti chiede i permessi.',
+        'Fai lo stesso con installaTrigger: da qui in poi lavora da solo.',
+      ],
+      updateTitle: 'C’è uno script nuovo',
+      updateIntro: 'Quello installato funziona ancora, ma è di una versione precedente. Apri questa pagina dal computer.',
+      updateSteps: [
+        'Apri Google Apps Script e il progetto “So’ssoldi – Report”.',
+        'Tocca “Copia lo script” e incollalo in Codice.gs al posto di quello che c’è. Lo stesso con “Copia appsscript.json”.',
+        'Salva, scegli la funzione verificaAccesso e premi Esegui. Poi ricarica questa pagina.',
+      ],
+      copyCode: 'Copia lo script',
+      copyManifest: 'Copia appsscript.json',
+      openEditor: 'Apri Apps Script',
+      codeCopied: 'Script copiato: incollalo in Codice.gs.',
+      manifestCopied: 'Copiato: incollalo in appsscript.json.',
+      copyFailed: 'Non sono riuscito a copiare. Riprova, o usa un altro browser.',
+      help: 'La guida con tutti i passaggi: “Report su Drive”',
+    },
     jobs: {
       daily: 'Spese ricorrenti',
       monthly: 'Report mensile',
       yearly: 'Report annuale',
     },
+  },
+
+  // Altro › Novità (contents in novita.json, at the root of the repository).
+  news: {
+    title: 'Novità',
+    menuHint: 'Cosa è cambiato nell’app',
+    menuHintUpdate: 'C’è una versione nuova',
+    version: 'Versione {numero} · {data}',
+    here: 'In questa versione',
+    available: 'C’è una versione nuova',
+    todo: 'Da fare a mano:',
+    steps: [
+      'Apri la tua copia su GitHub.',
+      'Premi “Sync fork”, poi “Update branch”.',
+      'Aspetta circa cinque minuti e riapri l’app: ti chiederà di aggiornare. I tuoi dati non cambiano.',
+    ],
+    openRepository: 'Apri la tua copia',
+    badge: 'versione nuova disponibile',
   },
 
   // Google Sheets reports (Apps Script): in ./reports.ts, bundled into the script.

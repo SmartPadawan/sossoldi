@@ -23,7 +23,7 @@ npm run lint && npm run typecheck && npm run check:apps-script && npm test && np
 
 Apps Script (`apps-script/`): `apps-script/dist/Codice.js` è generato da `apps-script/src` (+ `src/recurring/schedule.ts`
 e `src/copy/reports.ts`) con `npm run build:apps-script` e va committato. Quando cambia, nel riepilogo dire all'utente
-di ricopiarlo nell'editor di Apps Script (SETUP.md §19.6).
+di ricopiarlo (SETUP.md §19.6); l'app se ne accorge da sola (`apps-script/dist/versione.json`).
 
 **Il repository è pubblico**: niente nomi, luoghi, banche o importi veri della famiglia in codice, test, documenti,
 commit e pull request; mai righe copiate da estratti conto veri.
@@ -35,6 +35,13 @@ devono poter ricevere gli aggiornamenti senza conflitti. Vengono dai secret `EMA
 `PROGETTO_FIREBASE` e le case da Firestore. La festa del patrono è il secret facoltativo `FESTA_LOCALE`.
 Anche i **registri delle Actions sono pubblici**: mai stampare email, ID del progetto o altre impostazioni, e niente
 variabili del repository (GitHub le stampa in chiaro), solo secret.
+
+**Novità**: a ogni pull request con cambiamenti visibili si aggiunge una voce in cima a `novita.json` (numero successivo,
+testo per chi usa l'app, `azione` se dopo l'aggiornamento c'è qualcosa da fare a mano). È ciò che avvisa le copie degli
+amici che c'è una versione nuova, e il numero è la versione dell'app.
+
+**Foto facoltative**: senza Cloud Storage `photosEnabled` (`src/firebase/config.ts`) è falso. Ogni funzione che usa foto
+deve nascondersi e non bloccare niente.
 
 Formattazione: `.prettierrc.json` (apici singoli, niente punto e virgola, 120 colonne). Molti file vecchi non
 sono formattati: passare prettier solo sui file nuovi, non su quelli toccati di poco.

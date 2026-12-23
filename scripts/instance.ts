@@ -148,20 +148,41 @@ export function envFile(
   config: WebConfig,
   houses: HouseEmails[],
   localDay: LocalDay | null = null,
+  repository = '',
 ): string {
   const values = {
     VITE_FIREBASE_API_KEY: config.apiKey,
     // The Hosting domain, NOT firebaseapp.com: sign-in stays first-party (SETUP.md §4).
     VITE_FIREBASE_AUTH_DOMAIN: `${project}.web.app`,
     VITE_FIREBASE_PROJECT_ID: project,
+    // Empty: no photos (see photosEnabled in src/firebase/config.ts).
     VITE_FIREBASE_STORAGE_BUCKET: config.storageBucket,
     VITE_FIREBASE_MESSAGING_SENDER_ID: config.messagingSenderId,
     VITE_FIREBASE_APP_ID: config.appId,
     VITE_HOUSES: housesForApp(houses),
+    // Which copy this is: the app links to it when there is an update.
+    VITE_REPOSITORY: repository,
     // Encoded: quotes, # and $ mean something in a .env file.
     VITE_LOCAL_DAY: localDay ? encodeURIComponent(JSON.stringify(localDay)) : undefined,
   }
   return Object.entries(values)
     .map(([name, value]) => `${name}=${value ?? ''}\n`)
     .join('')
+}
+
+/** What a Google API answered, reduced to what matters here. */
+export type Answer = 'ok' | 'missing' | 'unknown'
+
+/**
+ * Reads a failed Google API call: "missing" when the thing isn't there (404)
+ * or its service was never turned on in the project; anything else is
+ * "unknown" and must not be taken for an absence.
+ */
+export function readFailure(error: unknown): Answer {
+  const response = (
+    error as { response?: { status?: number; data?: { error?: { details?: { reason?: string }[] } } } } | null
+  )?.response
+  if (response?.status === 404) return 'missing'
+  const reasons = (response?.data?.error?.details ?? []).map((d) => d.reason)
+  return response?.status === 403 && reasons.includes('SERVICE_DISABLED') ? 'missing' : 'unknown'
 }

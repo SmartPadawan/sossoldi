@@ -1,28 +1,58 @@
-# So'ssoldi — Guida alla configurazione
+# So'ssoldi — Guida all'installazione
 
-Tutto si fa **dal browser**: console Firebase, console Google Cloud, GitHub e (per i report) Google Apps Script.
-Non serve installare niente sul computer. La pubblicazione la fa **GitHub Actions**: ogni volta che il ramo `main` cambia, GitHub controlla il
-codice, esegue i test e, se è tutto a posto, pubblica l'app e le regole di sicurezza su Firebase.
+Questa guida serve a farti la **tua** copia di So'ssoldi: la tua app, sul tuo indirizzo, con i dati nel tuo account
+Google. Nessun altro li vede, nemmeno chi ti ha passato il link.
 
-Segui i passi **nell'ordine**: alcune scelte (le regioni) non si possono cambiare dopo.
+Tutto si fa **dal browser**, meglio se dal computer: non serve installare niente né saper programmare. Serve un po' di
+pazienza, perché le console di Google hanno tanti menu. Si fa una volta sola.
+
+**Come funziona.** Il codice sta su GitHub. **GitHub Actions** lo controlla e lo pubblica sul tuo progetto **Firebase**
+(il servizio di Google che ospita l'app e i dati). Non devi modificare nessun file: le tue impostazioni sono due
+**secret** della tua copia, la chiave di pubblicazione (passo 9) e le email che possono entrare (passo 12).
+
+## Prima di cominciare: con o senza foto?
+
+| | Senza foto | Con foto |
+|---|---|---|
+| Spese, budget, ricorrenti, auto, analisi, report | sì | sì |
+| Foto degli scontrini e dei documenti dell'auto | no | sì |
+| Carta di pagamento | **non serve** | serve (piano Blaze), restando nelle quote gratuite non si paga |
+| Passi da saltare | **3** e **7** | nessuno |
+
+Si può partire senza e aggiungere le foto quando si vuole: basta fare i passi 3 e 7 e ripubblicare (passo 10).
+
+## La lista
+
+- [ ] **1.** Copia del repository e Actions attive
+- [ ] **2.** Progetto Firebase
+- [ ] **3.** Piano Blaze e avviso di budget *(solo con le foto)*
+- [ ] **4.** App web
+- [ ] **5.** Accesso con Google
+- [ ] **6.** Database
+- [ ] **7.** Spazio per le foto *(solo con le foto)*
+- [ ] **8.** Hosting
+- [ ] **9.** Chiave di pubblicazione su GitHub
+- [ ] **12.** Email autorizzate su GitHub
+- [ ] **10.** Pubblicazione
+- [ ] **11.** App sul telefono
+- [ ] **19.** Report su Drive *(facoltativo, anche più avanti)*
+
+Se dimentichi un passo, la pubblicazione si ferma e scrive quale manca.
 
 > I nomi dei menu sono quelli della console in italiano; tra parentesi quelli inglesi.
-> Google ogni tanto sposta qualche voce: se un menu non corrisponde, cerca la voce tra parentesi o scrivimi.
+> Google ogni tanto sposta qualche voce: se un menu non corrisponde, cerca la voce tra parentesi.
 
 In questa guida `<ID>` è l'ID del tuo progetto Firebase (lo scegli al passo 2, lo trovi in **Impostazioni progetto**).
 
-> **Non serve modificare nessun file.** Le uniche impostazioni tue sono due **secret** del repository: la chiave di
-> pubblicazione (passo 9) e le email autorizzate (passo 12).
-
 **Indice**
 
-1. [Prerequisiti](#1-prerequisiti)
+1. [Fai la tua copia del repository](#1-fai-la-tua-copia-del-repository)
 2. [Crea il progetto Firebase](#2-crea-il-progetto-firebase)
-3. [Passa al piano Blaze e crea l'avviso di budget a 1 €](#3-passa-al-piano-blaze-e-crea-lavviso-di-budget-a-1-)
+3. [Solo con le foto: piano Blaze e avviso di budget a 1 €](#3-solo-con-le-foto-piano-blaze-e-avviso-di-budget-a-1-)
 4. [Registra l'app web](#4-registra-lapp-web)
 5. [Attiva l'accesso con Google](#5-attiva-laccesso-con-google)
 6. [Crea il database Firestore](#6-crea-il-database-firestore)
-7. [Crea Cloud Storage (regione USA!)](#7-crea-cloud-storage-regione-usa)
+7. [Solo con le foto: crea Cloud Storage (regione USA!)](#7-solo-con-le-foto-crea-cloud-storage-regione-usa)
 8. [Attiva Firebase Hosting](#8-attiva-firebase-hosting)
 9. [Dai a GitHub il permesso di pubblicare](#9-dai-a-github-il-permesso-di-pubblicare)
 10. [Pubblica l'app](#10-pubblica-lapp)
@@ -37,17 +67,26 @@ In questa guida `<ID>` è l'ID del tuo progetto Firebase (lo scegli al passo 2, 
 19. [Report su Drive (Apps Script)](#19-report-su-drive-apps-script)
 20. [Backup dei dati](#20-backup-dei-dati)
 21. [Manutenzione: cosa fare e quando](#21-manutenzione-cosa-fare-e-quando)
-22. [Un'altra casa: far usare l'app ad amici](#22-unaltra-casa-far-usare-lapp-ad-amici)
+22. [Un'altra casa nella tua app](#22-unaltra-casa-nella-tua-app)
+23. [Ricevere gli aggiornamenti](#23-ricevere-gli-aggiornamenti)
 
 ---
 
-## 1. Prerequisiti
+## 1. Fai la tua copia del repository
 
-- Il tuo account Google: il progetto Firebase sarà tuo.
-- Una carta di pagamento per il piano Blaze (non verrà addebitato nulla restando nelle quote gratuite).
-- Il repository su GitHub, con accesso da amministratore (per aggiungere i secret dei passi 9 e 12).
+1. Se non ce l'hai, crea un account gratuito su <https://github.com/signup>.
+2. Apri <https://github.com/SmartPadawan/sossoldi> e clicca **Fork** in alto a destra → **Create fork**.
+   Ora sei nella **tua** copia: l'indirizzo comincia con il tuo nome utente. Da qui in poi lavora sempre lì.
+3. Scheda **Actions** → **I understand my workflows, go ahead and enable them**. Nelle copie sono spente finché non
+   le accendi.
 
-### Come si modifica un file su GitHub (servirà più avanti)
+La tua copia è pubblica come l'originale, ma non contiene niente di tuo: le impostazioni stanno nei secret, che
+nessuno può leggere, e le spese stanno nel tuo progetto Firebase.
+
+> Non modificare i file della copia, se non sai cosa stai facendo: è ciò che ti permette di ricevere gli aggiornamenti
+> con un clic (passo 23).
+
+### Come si modifica un file su GitHub (di solito non serve)
 
 1. Apri il file nel repository.
 2. Clicca la **matita** ✏️ (*Edit this file*) in alto a destra.
@@ -68,10 +107,12 @@ Per caricare un file (per esempio un'icona) apri la cartella → **Add file** �
 
 ---
 
-## 3. Passa al piano Blaze e crea l'avviso di budget a 1 €
+## 3. Solo con le foto: piano Blaze e avviso di budget a 1 €
 
-Cloud Storage (per le foto degli scontrini) richiede il piano Blaze. Con l'uso di due persone restiamo nelle
-quote gratuite, ma **l'avviso di budget è obbligatorio**: così te ne accorgi subito se qualcosa va storto.
+**Niente foto? Salta al passo 4.** Il piano gratuito **Spark** basta per tutto il resto e non chiede nessuna carta.
+
+Cloud Storage (per le foto) richiede il piano Blaze. Con l'uso di due persone si resta nelle quote gratuite, ma
+**crea anche l'avviso di budget**: così te ne accorgi subito se qualcosa va storto.
 
 ### 3.1 Piano Blaze
 
@@ -88,7 +129,8 @@ quote gratuite, ma **l'avviso di budget è obbligatorio**: così te ne accorgi s
    **Invia avvisi via email agli amministratori e agli utenti della fatturazione**.
 6. **Fine** (*Finish*).
 
-> ⚠️ L'avviso **non blocca** la spesa: ti manda solo un'email. Se ne ricevi una, scrivimi prima di fare altro.
+> ⚠️ L'avviso **non blocca** la spesa: ti manda solo un'email. Se ne ricevi una, guarda in **Fatturazione** → **Report** quale
+> servizio la causa e leggi il passo 14.
 
 ---
 
@@ -99,8 +141,8 @@ quote gratuite, ma **l'avviso di budget è obbligatorio**: così te ne accorgi s
 3. Compare un blocco `const firebaseConfig = { ... }`: **non serve copiarlo**. Quando pubblica, GitHub legge questi
    valori da solo con la chiave del passo 9.
 
-**Una cosa da sapere: `authDomain`.** L'app usa `<ID>.web.app` e non il `<ID>.firebaseapp.com` proposto da Firebase. L'app gira su `<ID>.web.app`. Se l'accesso passasse da
-`firebaseapp.com`, Chrome lo tratterebbe come un sito di terze parti e, bloccando i cookie di terze parti,
+**Una cosa da sapere: `authDomain`.** L'app gira su `<ID>.web.app` e usa quell'indirizzo anche per l'accesso, non il
+`<ID>.firebaseapp.com` proposto da Firebase. Se l'accesso passasse da `firebaseapp.com`, Chrome lo tratterebbe come un sito di terze parti e, bloccando i cookie di terze parti,
 potrebbe rompere il login. Firebase Hosting pubblica la pagina di accesso anche sul nostro dominio
 (`/__/auth/handler`), quindi l'accesso resta "di casa". Serve però il passo 5.2.
 
@@ -146,7 +188,9 @@ potrebbe rompere il login. Firebase Hosting pubblica la pagina di accesso anche 
 
 ---
 
-## 7. Crea Cloud Storage (regione USA!)
+## 7. Solo con le foto: crea Cloud Storage (regione USA!)
+
+**Niente foto? Salta al passo 8.** L'app nasconde da sola tutto quello che riguarda le foto.
 
 > ## ⚠️ ATTENZIONE: scegli una regione USA
 > Le foto degli scontrini sono gratis **solo** se il bucket sta in **`us-central1`**, **`us-east1`** o
@@ -157,8 +201,8 @@ potrebbe rompere il login. Firebase Hosting pubblica la pagina di accesso anche 
 2. **Località del bucket**: **`US-CENTRAL1`** (vanno bene anche `US-EAST1` o `US-WEST1`).
    Non scegliere né `US` (più regioni) né una regione europea.
 3. Regole: **modalità produzione** → **Crea**.
-4. In cima alla pagina di Storage vedi il nome del bucket (`gs://<ID>.firebasestorage.app`): deve corrispondere a
-   `VITE_FIREBASE_STORAGE_BUCKET` in `.env` (senza `gs://`).
+4. In cima alla pagina di Storage compare il nome del bucket (`gs://<ID>.firebasestorage.app`). Non serve copiarlo: alla
+   prossima pubblicazione GitHub lo trova da solo.
 
 > Database in Europa e foto negli USA non sono un problema: sono servizi separati.
 
@@ -199,7 +243,7 @@ averlo salvato (nemmeno tu).
 3. Si scarica un file `.json`. **Trattalo come una password**: non caricarlo nel repository e non mandarlo a nessuno.
 
 > Se compare l'errore "La creazione della chiave dell'account di servizio è disattivata" (criterio
-> dell'organizzazione), fermati e scrivimi: useremo un metodo senza chiave.
+> dell'organizzazione), stai usando un account aziendale o scolastico: usa un account Google personale.
 
 ### 9.3 Salva la chiave come secret su GitHub
 
@@ -230,22 +274,20 @@ Il workflow [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml)
 
 ### Prima pubblicazione
 
-Io lavoro su un ramo separato (`claude/...`). Per pubblicare:
+Servono i due secret: la chiave (passo 9.3) e le email (passo 12).
 
-1. Su GitHub apri **Pull requests**. Se c'è già la pull request del ramo, aprila; altrimenti **New pull request**
-   → *base*: `main`, *compare*: il ramo `claude/...` → **Create pull request**.
-2. Aspetta che in fondo compaia la spunta verde di **Controlli e test** e di **Prova della pubblicazione**.
-3. **Merge pull request** → **Confirm merge**.
-4. Scheda **Actions**: si avvia **Verifica e pubblica** su `main`. Dopo qualche minuto il job
-   **Pubblica su Firebase** diventa verde.
-5. Apri `https://<ID>.web.app`: c'è So'ssoldi.
+1. Nella tua copia su GitHub: scheda **Actions** → a sinistra **Verifica e pubblica** → a destra **Run workflow** →
+   ramo `main` → **Run workflow**.
+2. Dopo circa cinque minuti i job **Controlli e test** e **Pubblica su Firebase** diventano verdi.
+3. Apri `https://<ID>.web.app`: c'è So'ssoldi.
 
 Per ripubblicare senza modifiche: **Actions** → **Verifica e pubblica** → **Run workflow** → ramo `main` → **Run workflow**.
 
 Dopo ogni pubblicazione, sui telefoni con l'app installata compare in basso
 **"È pronta una nuova versione di So'ssoldi."** con il pulsante **Aggiorna**.
 
-Se un job diventa rosso, aprilo: il passo fallito mostra l'errore. Se non è chiaro, incollami il messaggio.
+Se un job diventa rosso, aprilo: il passo fallito dice cosa manca e a quale passo di questa guida tornare. Sistemato
+quello, ripeti dal punto 1. Altri casi sono nel passo 15.
 
 ---
 
@@ -344,7 +386,9 @@ reinstalla l'app.
 - I report leggono qualche centinaio di documenti al mese e scaricano da Storage solo le foto nuove del mese
   (pochi MB): restano dentro le quote gratuite.
 - Le quote possono cambiare: in caso di dubbio controlla <https://firebase.google.com/pricing>.
-- L'avviso di budget a 1 € (passo 3.2) è la rete di sicurezza.
+- **Senza foto (piano Spark)** non si può spendere niente: se una quota finisse, l'app smetterebbe di sincronizzare fino al
+  giorno dopo.
+- **Con le foto (piano Blaze)** l'avviso di budget a 1 € (passo 3.2) è la rete di sicurezza.
 
 ---
 
@@ -368,6 +412,14 @@ Dopo aver aggiornato il secret: **Actions** → l'esecuzione fallita → **Re-ru
 
 **Il job fallisce con un messaggio su `EMAIL_AUTORIZZATE`.** Il messaggio dice la riga e il problema. Riscrivi l'elenco
 come al passo 12.
+
+**"Nel progetto Firebase manca ancora…"** Il messaggio elenca i passi da completare. Falli e ripubblica (passo 10).
+
+**"Non riesco a capire se nel progetto c'è lo spazio per le foto".** Di solito basta riprovare. Se le foto non ti
+servono, crea il secret `FOTO` con valore `no`.
+
+**Non trovo il campo per lo scontrino.** L'app è installata senza foto. Per averle fai i passi 3 e 7, poi ripubblica
+(passo 10); se avevi creato il secret `FOTO`, eliminalo.
 
 **"Con questo elenco nessuno entrerebbe più nella casa…"** Il nome di una casa è diverso da prima, o manca la sua riga.
 Correggi `EMAIL_AUTORIZZATE` (passo 12). Non è stato pubblicato niente: l'app funziona come prima.
@@ -399,13 +451,14 @@ L'app controlla gli aggiornamenti a ogni apertura e poi una volta all'ora.
 
 **Compare "Qualcosa si è inceppato".** È la schermata di emergenza al posto di una pagina bianca: tocca **Ricarica
 l'app**. I dati salvati sono al sicuro su Firestore (e quelli scritti offline restano sul telefono finché non si
-sincronizzano). Se ricompare sempre nello stesso punto, dimmi cosa stavi facendo.
+sincronizzano). Se ricompare sempre nello stesso punto, segnalalo
+(**Issues** del repository originale) scrivendo cosa stavi facendo. Sono pubbliche: non metterci dati personali.
 
 ---
 
 ## 16. Appendice: sviluppo sul computer (facoltativo)
 
-Non serve per usare l'app: sviluppo e test li faccio io, e GitHub li ripete a ogni push. Se un giorno vuoi
+Non serve per usare l'app: GitHub ripete tutti i controlli a ogni modifica. Se un giorno vuoi
 lavorare in locale servono **Node.js 22+** e **Java 21+** (per gli emulatori):
 
 ```bash
@@ -468,8 +521,8 @@ Le parole tra graffe, come `{nome}` o `{categoria}`, vengono sostituite dall'app
 Si modifica da GitHub con la matita ✏️, come al passo 1.
 
 I testi dei **report su Google Fogli** sono a parte, in [`src/copy/reports.ts`](src/copy/reports.ts): finiscono dentro
-lo script di Apps Script, quindi dopo una modifica chiedimi di rigenerare `Codice.js` (i controlli su GitHub
-diventano rossi finché non è aggiornato) e poi ricopialo come al passo 19.6.
+lo script di Apps Script, quindi dopo una modifica va rigenerato `Codice.js` con `npm run build:apps-script` (i controlli
+su GitHub diventano rossi finché non è aggiornato) e poi ricopialo come al passo 19.6.
 
 ### La festa del vostro patrono (facoltativa)
 
@@ -543,15 +596,17 @@ prima i permessi:
 1. Apri <https://script.google.com> con l'account scelto → **Nuovo progetto**.
 2. In alto clicca su **Progetto senza titolo** e rinominalo `So'ssoldi – Report`.
 3. A sinistra **Impostazioni progetto** (⚙️) → spunta **Mostra il file manifest "appsscript.json" nell'editor**.
-4. Torna all'**Editor** (`< >`). Nell'elenco dei file compare `appsscript.json`: aprilo, cancella tutto e incolla il
-   contenuto di [`apps-script/dist/appsscript.json`](apps-script/dist/appsscript.json).
-   Su GitHub, aperto il file, il pulsante **Copy raw file** (icona dei due fogli, in alto a destra) copia tutto.
-5. Apri `Codice.gs`, cancella tutto e incolla il contenuto di [`apps-script/dist/Codice.js`](apps-script/dist/Codice.js)
-   (stesso pulsante **Copy raw file**).
-6. **Salva** (icona del dischetto o Ctrl+S).
-7. Di' allo script qual è il tuo progetto: **Impostazioni progetto** (⚙️) → in fondo **Proprietà script** →
-   **Aggiungi proprietà script**: **Proprietà** `PROGETTO_FIREBASE`, **Valore** `<ID>` → **Salva proprietà script**.
-   Si fa una volta sola: resta anche quando aggiorni il codice.
+4. In un'altra scheda, **sempre dal computer**, apri l'app (`https://<ID>.web.app`) → **Altro** → **Report su Drive**.
+5. Premi **Copia lo script**. Nell'**Editor** (`< >`) apri `Codice.gs`, cancella tutto e incolla.
+6. Premi **Copia appsscript.json**. Nell'editor apri `appsscript.json`, cancella tutto e incolla.
+7. **Salva** (icona del dischetto o Ctrl+S).
+
+Lo script copiato dall'app contiene già l'ID del tuo progetto.
+
+> Si può copiare anche da GitHub ([`Codice.js`](apps-script/dist/Codice.js) e
+> [`appsscript.json`](apps-script/dist/appsscript.json), pulsante **Copy raw file**). In quel caso l'ID va scritto a mano:
+> **Impostazioni progetto** (⚙️) → **Proprietà script** → **Aggiungi proprietà script**, **Proprietà**
+> `PROGETTO_FIREBASE`, **Valore** `<ID>`.
 
 ### 19.3 Prima esecuzione: autorizzazioni e prova
 
@@ -587,10 +642,15 @@ Un report già esistente viene **sostituito** (stesso file, stesso link). Per ri
 
 ### 19.6 Aggiornare lo script
 
-Quando in una pull request ti dico che lo script è cambiato, ripeti il **19.2 dal punto 5** (e il punto 4 se è
-cambiato anche `appsscript.json`). Se Google chiede di nuovo le autorizzazioni, esegui una volta `verificaAccesso`
-come al 19.3. Gli attivatori e le proprietà restano. Se la proprietà `PROGETTO_FIREBASE` non c'è ancora, aggiungila
-(19.2, punto 7).
+Quando lo script installato è vecchio, l'app lo dice in **Altro → Report su Drive** ("C'è uno script nuovo"). Intanto
+quello vecchio continua a funzionare. Dal computer:
+
+1. Apri il progetto **So'ssoldi – Report** su <https://script.google.com>.
+2. Ripeti i punti 5, 6 e 7 del 19.2.
+3. Esegui una volta `verificaAccesso`; se Google chiede di nuovo le autorizzazioni, come al 19.3. Poi ricarica la pagina
+   dell'app: deve dire "Lo script dei report è aggiornato".
+
+Gli attivatori restano.
 
 > Chi usa `clasp` dal computer: copia [`apps-script/.clasp.json.example`](apps-script/.clasp.json.example) in
 > `apps-script/.clasp.json` con l'ID dello script e lancia `npx clasp push` dalla cartella `apps-script`.
@@ -602,7 +662,7 @@ Storage solo le foto del mese (una volta sola): dentro le quote gratuite di Fire
 
 ### 19.8 Problemi con lo script
 
-- **`Manca la proprietà PROGETTO_FIREBASE`**: aggiungila come al 19.2, punto 7.
+- **"Non so su quale progetto Firebase lavorare"**: lo script non è stato copiato dall'app. Ripeti il 19.6.
 - **`Storage 404`** o foto mai copiate: l'archivio delle foto ha un nome diverso da `<ID>.firebasestorage.app`. Copia il
   nome dalla console Firebase → **Storage** (senza `gs://`) nella proprietà `ARCHIVIO_FOTO`.
 - **`Firestore 403: ... Permission denied`** o **`... serviceusage ...`**: l'account che esegue lo script non ha i
@@ -630,7 +690,8 @@ copia leggibile. In più, dall'app puoi scaricare **tutto** in un file:
 
 Se compare "Senza rete ho esportato quello che c'è su questo telefono", rifallo con la rete: offline il file
 contiene solo i dati già presenti sul telefono. Le foto degli scontrini non sono nel file: le copie sono su Drive
-(passo 19). Se un giorno servisse ripristinare da un backup, scrivimi: il file contiene tutto il necessario.
+(passo 19). Per rimettere i dati di un file: **Altro → Backup e ripristino →
+Ripristina da un backup**.
 
 Il backup legge una volta ogni documento: con qualche migliaio di spese resta dentro la quota gratuita giornaliera.
 
@@ -640,21 +701,24 @@ Il backup legge una volta ogni documento: con qualche migliaio di spese resta de
 
 | Quando | Cosa |
 |---|---|
-| A ogni pull request che ti apro | controlla la spunta verde, fai il **merge**, poi sul telefono tocca **Aggiorna** |
-| Se nella pull request ti dico che lo script dei report è cambiato | ricopia `Codice.js` in Apps Script (passo 19.6) |
+| Se compare un pallino su **Altro** | c'è una versione nuova: passo 23 |
+| Se in **Report su Drive** c'è scritto "C'è uno script nuovo" | passo 19.6 |
 | Il 1° del mese | arriva il report su Drive; se c'è un problema ti arriva un'email |
 | Ogni tanto (per esempio ogni tre mesi) | **Esporta tutto in JSON** (passo 20) |
-| Se arriva l'email dell'avviso di budget (passo 3.2) | fermati e scrivimi prima di fare altro |
+| Se arriva l'email dell'avviso di budget (passo 3.2) | guarda in **Fatturazione** → **Report** cosa la causa (passo 14) |
 | Per aggiungere una persona o cambiare email | passo 12 |
-| Per far usare l'app a un'altra famiglia | passo 22 |
+| Per far usare l'app a un'altra famiglia | passo 22, oppure mandale il link di questa guida |
 
 ---
 
-## 22. Un'altra casa: far usare l'app ad amici
+## 22. Un'altra casa nella tua app
+
+Per una famiglia che vuole usare l'app ci sono due strade: farsi la propria copia con questa guida (dati solo suoi, ma
+un po' di lavoro), oppure entrare nella tua, come spiegato qui (due minuti, ma i dati stanno nel tuo progetto).
 
 L'app può ospitare più **case** nello stesso progetto Firebase. Ogni casa ha le sue spese, categorie, ricorrenti,
 scontrini e report, e **non vede quelli delle altre** (lo garantiscono le regole di sicurezza, con test automatici).
-Tutti usano lo stesso indirizzo `https://<ID>.web.app` e ricevono gli stessi aggiornamenti a ogni merge.
+Tutti usano lo stesso indirizzo `https://<ID>.web.app` e ricevono gli stessi aggiornamenti.
 
 > **Da sapere.** Il progetto è tuo: dalla console Firebase tu puoi vedere i dati di tutte le case. Dall'app invece
 > ognuno vede solo la propria. Dillo ai tuoi amici.
@@ -680,3 +744,24 @@ Lo script dei report trova la nuova casa da solo, dopo il primo accesso.
 
 I report e le copie degli scontrini delle altre case occupano spazio nel **tuo** Drive (circa 0,5 GB l'anno in tutto
 con due case). Gli errori dello script arrivano solo a te.
+
+---
+
+## 23. Ricevere gli aggiornamenti
+
+Quando esce una versione nuova, nella tua app compare un **pallino su Altro**. In **Altro → Novità** trovi cosa cambia e
+il pulsante per andare alla tua copia. Decidi tu quando aggiornare: quella che hai continua a funzionare.
+
+1. Apri la tua copia su GitHub (**Altro → Novità → Apri la tua copia**).
+2. Clicca **Sync fork** → **Update branch**.
+3. Dopo circa cinque minuti, sul telefono compare **"È pronta una nuova versione di So'ssoldi."** → **Aggiorna**.
+
+I tuoi dati e le tue impostazioni non cambiano. Se una novità ha scritto **Da fare a mano**, segui quell'indicazione.
+
+> Se GitHub dice che la copia è in conflitto (*This branch has conflicts*), vuol dire che hai modificato dei file.
+> **Discard commits** butta via le tue modifiche e prende la versione originale: i dati e i secret non si toccano.
+>
+> Se non parte nessuna pubblicazione, controlla che le **Actions** siano attive (passo 1) e lanciala a mano (passo 10).
+
+Per controllare se c'è una versione nuova, l'app della prima casa legge ogni tanto un file pubblico del repository
+originale su GitHub. Non invia nessun dato.

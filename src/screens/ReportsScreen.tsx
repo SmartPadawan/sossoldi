@@ -16,6 +16,8 @@ import { copy, fill } from '../copy/it'
 import { householdId } from '../data/refs'
 import { loadReportsStatus, type ReportLink, type ReportsStatus } from '../data/reports'
 import { sheetExportUrl } from '../data/sheetExport'
+import { photosEnabled } from '../firebase/config'
+import { ScriptCard } from '../reports/ScriptCard'
 import styles from './ReportsScreen.module.css'
 
 const DATE_TIME = new Intl.DateTimeFormat('it-IT', {
@@ -111,7 +113,7 @@ export function ReportsScreen() {
         {copy.reportsScreen.back}
       </Link>
       <h1 className={styles.title}>{copy.reportsScreen.title}</h1>
-      <p className={styles.intro}>{copy.reportsScreen.intro}</p>
+      <p className={styles.intro}>{photosEnabled ? copy.reportsScreen.intro : copy.reportsScreen.introNoPhotos}</p>
 
       {loaded.state === 'loading' ? (
         <Skeleton width="100%" height={140} />
@@ -123,11 +125,14 @@ export function ReportsScreen() {
           </button>
         </p>
       ) : !status ? (
-        <EmptyState
-          icon={<FolderOpenIcon size={48} weight="duotone" />}
-          title={copy.reportsScreen.emptyTitle}
-          line={guest ? copy.reportsScreen.emptyGuest : copy.reportsScreen.empty}
-        />
+        <>
+          <EmptyState
+            icon={<FolderOpenIcon size={48} weight="duotone" />}
+            title={copy.reportsScreen.emptyTitle}
+            line={guest ? copy.reportsScreen.emptyGuest : copy.reportsScreen.empty}
+          />
+          {!guest && <ScriptCard installed={false} version={null} />}
+        </>
       ) : (
         <>
           {status.fromCache && <p className={styles.muted}>{copy.reportsScreen.offline}</p>}
@@ -164,6 +169,7 @@ export function ReportsScreen() {
               </p>
             </section>
           )}
+          {!guest && !status.fromCache && <ScriptCard installed version={status.scriptVersion} />}
         </>
       )}
     </Screen>

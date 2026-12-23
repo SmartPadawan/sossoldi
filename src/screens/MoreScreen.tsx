@@ -12,6 +12,7 @@ import {
   RepeatIcon,
   ScalesIcon,
   ShieldCheckIcon,
+  SparkleIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react'
 import { Link } from 'react-router'
@@ -19,9 +20,14 @@ import { useCurrentUser } from '../auth/auth-context'
 import { Avatar } from '../components/Avatar'
 import { Screen } from '../components/Screen'
 import { copy, fill } from '../copy/it'
+import { photosEnabled } from '../firebase/config'
 import { useData } from '../data/data-context'
+import { VERSION } from '../updates/news'
+import { useUpdates } from '../updates/useUpdates'
 import { MenuGroup, type MenuItem } from './more/MenuGroup'
 import styles from './MoreScreen.module.css'
+
+const NEWS_PATH = '/altro/novita'
 
 /**
  * Altro, grouped by what you do there. A new feature adds one item to the
@@ -65,7 +71,7 @@ const GROUPS: { title: string; items: MenuItem[] }[] = [
         to: '/altro/garanzie',
         icon: ShieldCheckIcon,
         title: copy.warranties.title,
-        hint: copy.warranties.menuHint,
+        hint: photosEnabled ? copy.warranties.menuHint : copy.warranties.menuHintNoPhotos,
       },
       {
         to: '/altro/bilancio',
@@ -119,6 +125,12 @@ const GROUPS: { title: string; items: MenuItem[] }[] = [
         title: copy.more.appearance,
         hint: copy.more.appearanceHint,
       },
+      {
+        to: NEWS_PATH,
+        icon: SparkleIcon,
+        title: copy.news.title,
+        hint: copy.news.menuHint,
+      },
     ],
   },
 ]
@@ -126,6 +138,7 @@ const GROUPS: { title: string; items: MenuItem[] }[] = [
 export function MoreScreen() {
   const user = useCurrentUser()
   const { me, members } = useData()
+  const updates = useUpdates()
 
   return (
     <Screen title={copy.more.title}>
@@ -142,14 +155,14 @@ export function MoreScreen() {
       </Link>
 
       {GROUPS.map((group) => (
-        <MenuGroup key={group.title} title={group.title} items={group.items} />
+        <MenuGroup key={group.title} title={group.title} items={group.items.map((item) => (item.to === NEWS_PATH && updates.length > 0 ? { ...item, hint: copy.news.menuHintUpdate } : item))} />
       ))}
 
       <footer className={styles.about}>
         <img src="/brand/logo-mark.svg" alt="" width={40} height={40} />
         <p>
           <strong>{copy.app.name}</strong>
-          <span className={styles.muted}>{fill(copy.more.version, { versione: __APP_VERSION__ })}</span>
+          <span className={styles.muted}>{fill(copy.more.version, { versione: VERSION })}</span>
         </p>
       </footer>
     </Screen>

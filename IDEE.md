@@ -6,10 +6,9 @@ una nuova si scrive qui sotto con una riga sul perché.
 ## In corso: condividere l'app dal repository
 
 Ogni amico fa la propria copia (fork) del repository e la collega al proprio Firebase. Fatte le fasi A (configurazione
-fuori dai file) e B (repository pubblico, senza dati di famiglia). Mancano:
+fuori dai file), B (repository pubblico, senza dati di famiglia) e C (guida, foto facoltative, script dei report dall'app,
+avviso di versione nuova). Manca:
 
-- **C. Installazione facile**: guida per amici, foto facoltative (senza Cloud Storage non serve la carta), pulsante
-  nell'app che copia lo script dei report già pronto, avviso "C'è una versione nuova" con le novità.
 - **D. Prova con un amico volontario.**
 
 ## Prossime (richieste del 28/09)

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { onOutboxChange } from '../outbox/store'
 import { onQueueChange } from './queue'
 import { processReceiptQueue } from './uploader'
 
@@ -11,10 +12,12 @@ export function ReceiptUploader() {
     run()
     window.addEventListener('online', run)
     const stop = onQueueChange(run)
+    const stopOutbox = onOutboxChange(run)
     const timer = setInterval(run, RETRY_MS)
     return () => {
       window.removeEventListener('online', run)
       stop()
+      stopOutbox()
       clearInterval(timer)
     }
   }, [])

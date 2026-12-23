@@ -1,4 +1,5 @@
 import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { follow } from '../outbox/store'
 import type { CompressedPhoto } from '../receipts/compress'
 import { cancelUpload, enqueueDelete, enqueueUpload, newFileName } from '../receipts/queue'
 import { emitExpenseEvent } from './events'
@@ -9,10 +10,17 @@ import { expenseInputSchema, type Expense, type ExpenseInput } from './types'
  * Writes never wait for the server: Firestore applies them to the local cache
  * right away (so the UI updates, also offline) and syncs them later. The
  * returned promise settles when the server answers; callers only use it to
- * report a rejection. Receipt photos go through the IndexedDB upload queue.
+ * report a rejection. The outbox follows creations and edits, to tell about a
+ * refusal also after the app was closed. Receipt photos go through the
+ * IndexedDB upload queue.
  */
 
-export type ReceiptChange = { type: 'keep' } | { type: 'set'; photo: CompressedPhoto } | { type: 'remove' }
+/** 'queued': its photo is already waiting in the upload queue (saving again after a refusal). */
+export type ReceiptChange =
+  | { type: 'keep' }
+  | { type: 'set'; photo: CompressedPhoto }
+  | { type: 'remove' }
+  | { type: 'queued' }
 
 function logQueueError(error: unknown) {
   console.warn('Receipt queue error', error)
@@ -36,7 +44,7 @@ export function newExpenseId(): string {
 
 export function createExpense(id: string, input: ExpenseInput, uid: string, receipt: ReceiptChange): Promise<void> {
   const data = expenseInputSchema.parse(input)
-  const withPhoto = receipt.type === 'set'
+  const withPhoto = receipt.type === 'set' || receipt.type === 'queued'
   const write = setDoc(expenseRef(id), {
     ...data,
     receipt: null,
@@ -51,26 +59,25 @@ export function createExpense(id: string, input: ExpenseInput, uid: string, rece
     updatedAt: serverTimestamp(),
   })
   if (receipt.type === 'set') queuePhoto(id, receipt.photo, null)
-  emitExpenseEvent({
-    type: 'saved',
-    expense: {
-      id,
-      ...data,
-      receipt: null,
-      receiptPending: withPhoto,
-      hasReceipt: withPhoto,
-      status: 'confirmed',
-      recurringId: null,
-      dueDate: null,
-      postponedTo: null,
-      importRef: null,
-      createdBy: uid,
-      createdAt: new Date(),
-      updatedBy: uid,
-      updatedAt: new Date(),
-      pendingSync: true,
-    },
-  })
+  const expense: Expense = {
+    id,
+    ...data,
+    receipt: null,
+    receiptPending: withPhoto,
+    hasReceipt: withPhoto,
+    status: 'confirmed',
+    recurringId: null,
+    dueDate: null,
+    postponedTo: null,
+    importRef: null,
+    createdBy: uid,
+    createdAt: new Date(),
+    updatedBy: uid,
+    updatedAt: new Date(),
+    pendingSync: true,
+  }
+  emitExpenseEvent({ type: 'saved', expense })
+  follow(expense, null, write)
   return write
 }
 
@@ -92,7 +99,7 @@ export function updateExpense(
   const data = expenseInputSchema.parse(input)
   const statusFields = options.confirm ? { status: 'confirmed' as const, postponedTo: null } : {}
   const receiptFields =
-    receipt.type === 'set'
+    receipt.type === 'set' || receipt.type === 'queued'
       ? // The old photo stays visible until the new one is uploaded.
         { receiptPending: true }
       : receipt.type === 'remove'
@@ -118,13 +125,14 @@ export function updateExpense(
     updatedAt: new Date(),
     pendingSync: true,
   }
-  if (receipt.type === 'set') next.receiptPending = true
+  if (receipt.type === 'set' || receipt.type === 'queued') next.receiptPending = true
   if (receipt.type === 'remove') {
     next.receipt = null
     next.receiptPending = false
   }
   next.hasReceipt = next.receipt !== null || next.receiptPending
   emitExpenseEvent({ type: 'saved', expense: next })
+  follow(next, existing, write)
   return write
 }
 

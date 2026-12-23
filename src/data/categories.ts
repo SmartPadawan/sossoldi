@@ -10,6 +10,7 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import { db } from '../firebase/app'
+import { historyIsStale } from '../history/store'
 import { categoriesCol, categoryRef, expensesCol, importRulesCol, recurringCol, shortcutsCol } from './refs'
 import { chunkOperations, cleanThresholds, nextOrder, planCategoryChange, type CategoryChange } from './categoryHelpers'
 import { GENERALI_ID } from './seed'
@@ -217,4 +218,5 @@ export async function executeCategoryDeletion(plan: DeletionPlan, uid: string): 
     }
     await batch.commit()
   }
+  historyIsStale()
 }

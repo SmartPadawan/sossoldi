@@ -61,6 +61,7 @@ src/cars/                        auto: rifornimenti, consumi, costi, documenti
 src/auth/                        login Google con allowlist
 src/components/, src/screens/    interfaccia
 src/data/                        modelli, letture e scritture Firestore, backup JSON
+src/history/, src/outbox/        spese passate sul telefono · salvataggi in attesa o rifiutati
 src/recurring/                   scadenze delle ricorrenti (condivise con Apps Script) e generazione
 src/shortcuts/                   scorciatoie (spese già pronte in Home e sull’icona dell’app)
 src/balance/                     bilancio di fine anno (saldi al 31/12, entrate stimate; condiviso con Apps Script)

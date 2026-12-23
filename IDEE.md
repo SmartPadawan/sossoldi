@@ -34,11 +34,13 @@ avviso di versione nuova). Manca:
   backup è solo manuale e non contiene le regole dell'import.
 - **Riepilogo dell'anno.** Come quello del mese, a gennaio: totale, categorie, spesa più alta, mese più caro.
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
-- **Ricerca sulle spese vecchie.** Una parola rara fa rileggere lo storico a blocchi ogni volta: tenere sul telefono i mesi
-  passati.
-- **Avviso per i salvataggi rifiutati** dopo aver chiuso l'app (da riprodurre).
 - **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
-- **Prove automatiche nel browser** e aggiornamento delle librerie.
+- **Ottimizzazione a tappe** (la prima, storico sul telefono e salvataggi rifiutati, è fatta):
+  1. *Rete di sicurezza*: prove automatiche nel browser su GitHub, poi aggiornamento delle librerie.
+  2. *Avvio e fluidità*: il primo avvio scarica circa 590 kB compressi; pesano le icone delle categorie (60) e le
+     animazioni (46). La compressione delle foto scarica un componente da un sito esterno (jsdelivr): tenerlo nell'app. I dati condivisi (`DataProvider`) ridisegnano tutte le schermate a ogni modifica: dividerli.
+  3. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
+  4. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
 
 ## Rimandate
 

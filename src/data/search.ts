@@ -80,11 +80,23 @@ export function isEmptySearch(query: SearchQuery): boolean {
   )
 }
 
+/** Normalizing thousands of titles at every key pressed would be felt: once per expense. */
+const searchable = new WeakMap<object, string>()
+
+function textOf(expense: { title: string; note: string }): string {
+  let text = searchable.get(expense)
+  if (text === undefined) {
+    text = normalizeText(`${expense.title} ${expense.note}`)
+    searchable.set(expense, text)
+  }
+  return text
+}
+
 export function matchesSearch(
   expense: { title: string; note: string; amountCents: number },
   query: SearchQuery,
 ): boolean {
-  const text = normalizeText(`${expense.title} ${expense.note}`)
+  const text = textOf(expense)
   const cents = expense.amountCents
   return (
     query.words.every((w) => text.includes(w)) &&

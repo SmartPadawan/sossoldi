@@ -6,6 +6,7 @@ import { CelebrationProvider } from '../celebrations/CelebrationProvider'
 import { DataProvider } from '../data/DataProvider'
 import { useLaunchQueue } from '../hooks/useLaunchQueue'
 import { useSharedPhoto } from '../sheet/useSharedPhoto'
+import { OutboxChecker } from '../outbox/OutboxChecker'
 import { ReceiptUploader } from '../receipts/ReceiptUploader'
 import { RecurringGenerator } from '../recurring/RecurringGenerator'
 import { ExpenseSheet } from '../sheet/ExpenseSheet'
@@ -67,6 +68,7 @@ export function AppShell() {
               <ExpenseSheet />
               <PageTitle />
               <LaunchQueueHandler />
+              <OutboxChecker />
               <ReceiptUploader />
               <RecurringGenerator />
             </div>

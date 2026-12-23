@@ -23,6 +23,7 @@ import { specialDay } from '../insights/localDay'
 import { usePreference } from '../hooks/usePreference'
 import { formatMonth, monthStart, nextMonthStart, sameDayPreviousMonth } from '../lib/dates'
 import { formatCents } from '../lib/money'
+import { RefusedCard } from '../outbox/RefusedCard'
 import { ShortcutButtons } from '../shortcuts/ShortcutButtons'
 import { useExpenseSheet } from '../sheet/useExpenseSheet'
 import styles from './HomeScreen.module.css'
@@ -76,6 +77,8 @@ export function HomeScreen() {
       ) : (
         <h1 className="visually-hidden">{copy.nav.home}</h1>
       )}
+
+      <RefusedCard />
 
       <section className={styles.card} aria-labelledby="home-total">
         <h2 id="home-total" className={styles.label}>

@@ -46,6 +46,10 @@ variabili del repository (GitHub le stampa in chiaro), solo secret.
 testo per chi usa l'app, `azione` se dopo l'aggiornamento c'è qualcosa da fare a mano). È ciò che avvisa le copie degli
 amici che c'è una versione nuova, e il numero è la versione dell'app.
 
+**Storico sul telefono** (`src/history/`): chi legge spese vecchie usa `useAllExpenses`, mai query proprie. Se cambia la
+forma di `Expense` alzare `FORMAT` in `src/history/store.ts`; chi modifica molte spese sul server chiama
+`historyIsStale()`. Ogni scrittura di una spesa deve impostare `updatedAt: serverTimestamp()`.
+
 **Foto facoltative**: senza Cloud Storage `photosEnabled` (`src/firebase/config.ts`) è falso. Ogni funzione che usa foto
 deve nascondersi e non bloccare niente.
 

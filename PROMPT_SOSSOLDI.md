@@ -188,6 +188,8 @@ Dal foglio di una categoria (tranne "Generali"), per riorganizzare senza perdere
 ### 5.5 Offline e letture
 
 - Firestore con `persistentLocalCache` e `persistentMultipleTabManager`: ogni inserimento, modifica ed eliminazione funziona offline e si sincronizza da solo.
+- **Storico sul telefono** (`src/history/`): il listener segue solo le spese recenti; quelle più vecchie stanno in IndexedDB. La prima volta si scaricano tutte (dalla più recente, riprendendo da dove si era fermi), poi solo quelle con `updatedAt` successivo all'ultima lettura. Le eliminazioni si scoprono confrontando il numero di spese con il server (una lettura ogni 1000) e si riscaricano solo i mesi diversi. Lo usano Movimenti, Analisi, Eventi, Auto, Garanzie, Bilancio e Ricorrenti, al massimo una volta ogni due minuti. Se cambia la forma di `Expense` va alzato `FORMAT` in `src/history/store.ts`.
+- **Salvataggi rifiutati** (`src/outbox/`): ogni spesa creata o modificata resta annotata in localStorage finché il server non la conferma. Se la rifiuta, anche dopo aver chiuso l'app, un riquadro in Home la mostra con "Riprova" e "Scarta"; la foto resta in coda con lei.
 - Indicatore discreto di stato: "Offline, salvo tutto e sincronizzo dopo" e, per i documenti in attesa, un'icona di sincronizzazione sulla spesa (`hasPendingWrites`).
 - Listener in tempo reale solo su: categorie, ricorrenti, spese del mese corrente e del mese precedente. Per periodi più lunghi (Analisi, Movimenti con filtri) usa query puntuali per intervallo di date.
 

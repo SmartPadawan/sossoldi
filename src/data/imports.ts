@@ -12,6 +12,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase/app'
+import { historyIsStale } from '../history/store'
 import type { ImportRule } from '../import/plan'
 import { enqueueDelete } from '../receipts/queue'
 import { chunkOperations } from './categoryHelpers'
@@ -184,6 +185,7 @@ export async function writeImport(input: ImportBatchInput, uid: string): Promise
     }
     await batch.commit()
   }
+  historyIsStale()
   return record.id
 }
 
@@ -251,5 +253,6 @@ export async function undoImport(batchId: string, changes: ImportBatch['changes'
     emitExpenseEvent({ type: 'deleted', id: e.id })
   }
   await deleteDoc(importBatchRef(batchId))
+  historyIsStale()
   return { removed: created.length, restored: alive.length }
 }

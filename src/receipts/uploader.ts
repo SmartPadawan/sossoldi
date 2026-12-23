@@ -3,6 +3,7 @@ import { serverTimestamp, updateDoc } from 'firebase/firestore'
 import { deleteObject, ref, uploadBytes } from 'firebase/storage'
 import { auth, storage } from '../firebase/app'
 import { carRef, expenseRef } from '../data/refs'
+import { isUnsettled } from '../outbox/store'
 import {
   carPhotoPath,
   enqueueDelete,
@@ -67,6 +68,11 @@ async function processUpload(job: UploadJob, uid: string): Promise<void> {
     if (job.car) await updateDoc(carRef(job.car.id), { [`documents.${job.car.document}`]: photo, ...stamps })
     else await updateDoc(expenseRef(job.expenseId), { receipt: photo, receiptPending: false, ...stamps })
   } catch (error) {
+    if (!job.car && isUnsettled(job.expenseId)) {
+      // The server refused the expense itself: keep the photo for when it is saved again.
+      await deleteQuietly(path)
+      return
+    }
     if (code(error) !== 'not-found') throw error
     // The expense (or car) was deleted (maybe on the other phone): no orphan files.
     await deleteQuietly(path)
@@ -93,6 +99,7 @@ async function drain(): Promise<void> {
     const jobs = await listJobs()
     if (jobs.length === 0) return
     for (const job of jobs) {
+      if (job.kind === 'upload' && !job.car && isUnsettled(job.expenseId)) continue
       const uid = auth.currentUser?.uid
       if (!navigator.onLine || !uid) return
       try {

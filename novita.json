@@ -1,5 +1,16 @@
 [
   {
+    "numero": 2,
+    "data": "2026-12-23",
+    "titolo": "Ricerca immediata e spese al sicuro",
+    "punti": [
+      "Cercare una spesa vecchia è immediato, e funziona anche senza rete.",
+      "Analisi, eventi, auto e garanzie si aprono senza riscaricare ogni volta le spese passate.",
+      "Se il server rifiuta una spesa, l'app non la perde più: la trovi in Home, con «Riprova».",
+      "La prima volta che apri Movimenti l'app scarica tutte le spese passate: ci mette qualche secondo, una volta sola per telefono."
+    ]
+  },
+  {
     "numero": 1,
     "data": "2026-12-23",
     "titolo": "So'ssoldi si può condividere",

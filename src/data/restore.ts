@@ -1,5 +1,6 @@
 import { getDocsFromServer, serverTimestamp, Timestamp, writeBatch, type DocumentReference } from 'firebase/firestore'
 import { db } from '../firebase/app'
+import { historyIsStale } from '../history/store'
 import { toJson } from './json'
 import {
   carRef,
@@ -85,6 +86,7 @@ export async function restoreBackup(file: BackupFile, uid: string): Promise<Rest
     }
     await batch.commit()
   }
+  historyIsStale()
 
   return {
     created: plan.ops.filter((op) => op.type === 'create').length,

@@ -1,13 +1,10 @@
 import { XIcon } from '@phosphor-icons/react'
-import { getDocs, query, where } from 'firebase/firestore'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { copy, fill } from '../copy/it'
-import { toExpense } from '../data/convert'
 import { useData } from '../data/data-context'
 import { inTotals } from '../data/selectors'
-import { expensesCol } from '../data/refs'
-import type { Expense } from '../data/types'
+import { useAllExpenses } from '../history/useAllExpenses'
 import { usePick } from '../hooks/usePick'
 import { formatMonth } from '../lib/dates'
 import { formatCents } from '../lib/money'
@@ -35,34 +32,22 @@ function percent(share: number): string {
  * category that weighed most. Closed once, it stays closed until next month.
  */
 export function MonthRecapCard() {
-  const { today, liveExpenses, liveFrom, expensesLoaded, categoryById, outOfTotals } = useData()
+  const { today, liveFrom, categoryById, outOfTotals } = useData()
   const { month, before } = recapMonths(today)
   const dismissKey = DISMISSED_PREFIX + month
   const [dismissed, setDismissed] = useState(() => safeLocalStorage()?.getItem(dismissKey) === '1')
   const due = recapDue(today) && !dismissed
-  // The month before last can start before the live window: read that bit once.
-  const [older, setOlder] = useState<Expense[] | null>(null)
-  const needsOlder = due && before < liveFrom
+  // The month before last can start before the live window: the history has it.
+  const { expenses, status } = useAllExpenses(due ? before : liveFrom)
   const line = usePick(copy.recap.lines)
   const comment = usePick(copy.recap.topComment)
 
-  useEffect(() => {
-    if (!needsOlder) return
-    let active = true
-    getDocs(query(expensesCol(), where('date', '>=', before), where('date', '<', liveFrom)))
-      .then((snap) => active && setOlder(snap.docs.map(toExpense).filter((e): e is Expense => e !== null)))
-      .catch(() => active && setOlder([]))
-    return () => {
-      active = false
-    }
-  }, [needsOlder, before, liveFrom])
-
   const recap = useMemo(
-    () => (due ? monthRecap(inTotals([...liveExpenses, ...(older ?? [])], outOfTotals), today) : null),
-    [due, liveExpenses, older, today, outOfTotals],
+    () => (due ? monthRecap(inTotals(expenses, outOfTotals), today) : null),
+    [due, expenses, today, outOfTotals],
   )
 
-  if (!due || !expensesLoaded || !recap || (needsOlder && older === null)) return null
+  if (!due || status === 'loading' || !recap) return null
 
   const name = monthName(recap.month)
   const top = recap.top[0]

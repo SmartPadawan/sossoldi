@@ -1,6 +1,6 @@
 import { FunnelSimpleIcon, MagnifyingGlassIcon, ReceiptIcon } from '@phosphor-icons/react'
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useCurrentUser } from '../auth/auth-context'
 import { Button } from '../components/Button'
@@ -12,9 +12,7 @@ import { copy, fill } from '../copy/it'
 import { updateExpenses, type BulkChange } from '../data/bulk'
 import { useData } from '../data/data-context'
 import { searchSuggestions } from '../data/search'
-import { filterExpenses, groupByDay, sumCents } from '../data/selectors'
-import type { Expense } from '../data/types'
-import { useOlderExpenses } from '../data/useOlderExpenses'
+import { compareNewestFirst, filterExpenses, groupByDay, sumCents } from '../data/selectors'
 import { BulkEditSheet } from '../expenses/BulkEditSheet'
 import { ExpenseRow } from '../expenses/ExpenseRow'
 import { SelectionBar } from '../expenses/SelectionBar'
@@ -24,18 +22,19 @@ import { useToast } from '../components/toast-context'
 import { FiltersSheet } from '../expenses/FiltersSheet'
 import { countActiveFilters, DEFAULT_FILTERS, type MovementFilters } from '../expenses/movementFilters'
 import { periodRange } from '../expenses/periods'
+import { useAllExpenses } from '../history/useAllExpenses'
 import { usePick } from '../hooks/usePick'
 import { useUrlOverlay } from '../hooks/useUrlOverlay'
-import { formatDayHeading } from '../lib/dates'
+import { formatDayHeading, formatMonth } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import styles from './MovementsScreen.module.css'
 
-/** Keep loading older pages until at least this many rows match the filters. */
-const MIN_VISIBLE = 30
+/** Rows drawn at first, and added when the end gets close. */
+const PAGE_ROWS = 60
 
 export function MovementsScreen() {
   const user = useCurrentUser()
-  const { today, liveExpenses, liveFrom, expensesLoaded, categoryById, eventById, outOfTotals, cars } = useData()
+  const { today, expensesLoaded, categoryById, eventById, outOfTotals, cars } = useData()
   const { showToast } = useToast()
   const { removeMany } = useExpenseActions()
   const location = useLocation()
@@ -51,24 +50,35 @@ export function MovementsScreen() {
   const emptyFilteredLine = usePick(copy.movements.emptyFiltered)
 
   const range = periodRange(filters.period, today, { from: filters.customFrom, to: filters.customTo })
-  // Older pages (before the live window) are loaded only if the period reaches there.
-  const older = useOlderExpenses(liveFrom, range.from, range.to)
+  const { expenses, status, loadedFrom, retry } = useAllExpenses(range.from)
 
-  const visible = useMemo(() => {
-    const liveIds = new Set(liveExpenses.map((e) => e.id))
-    const merged: Expense[] = [...liveExpenses, ...older.expenses.filter((e) => !liveIds.has(e.id))]
-    return filterExpenses(merged, {
-      from: range.from,
-      to: range.to,
-      categoryIds: filters.categoryIds,
-      subcategory: filters.subcategory,
-      receipt: filters.receipt,
-      createdBy: filters.createdBy,
-      search,
-    })
-  }, [liveExpenses, older.expenses, range.from, range.to, filters, search])
+  // Everything that matches, of any age: the search answers at once.
+  const deferredSearch = useDeferredValue(search)
+  const visible = useMemo(
+    () =>
+      filterExpenses(expenses, {
+        from: range.from,
+        to: range.to,
+        categoryIds: filters.categoryIds,
+        subcategory: filters.subcategory,
+        receipt: filters.receipt,
+        createdBy: filters.createdBy,
+        search: deferredSearch,
+      }).sort(compareNewestFirst),
+    [expenses, range.from, range.to, filters, deferredSearch],
+  )
 
-  const groups = useMemo(() => groupByDay(visible, outOfTotals), [visible, outOfTotals])
+  // On screen a bit at a time: thousands of rows would slow the phone down.
+  const listKey = JSON.stringify([range, filters, deferredSearch])
+  const [paging, setPaging] = useState({ key: listKey, rows: PAGE_ROWS })
+  const rows = paging.key === listKey ? paging.rows : PAGE_ROWS
+  const groups = useMemo(() => {
+    // Up to the end of a day, or its total would be wrong.
+    let end = rows
+    while (end < visible.length && visible[end].date === visible[end - 1].date) end += 1
+    return groupByDay(visible.slice(0, end), outOfTotals)
+  }, [visible, rows, outOfTotals])
+  const allShown = rows >= visible.length
 
   // Selection mode: in the URL, so Android's back gesture leaves it.
   const selectionOverlay = useUrlOverlay('selezione')
@@ -149,25 +159,22 @@ export function MovementsScreen() {
   const activeFilters = countActiveFilters(filters)
   const isFiltered = activeFilters > 0 || search.trim() !== ''
 
-  // Progressive loading: fill the screen first, then load while scrolling.
-  const { loadMore, loading, done, failed } = older
-  useEffect(() => {
-    if (expensesLoaded && !done && !loading && !failed && visible.length < MIN_VISIBLE) loadMore()
-  }, [expensesLoaded, done, loading, failed, visible.length, loadMore])
+  const loading = status === 'loading'
+  const failed = status === 'error'
 
   const sentinel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const node = sentinel.current
-    if (!node || done) return
+    if (!node || allShown) return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) loadMore()
+        if (entries.some((entry) => entry.isIntersecting)) setPaging({ key: listKey, rows: rows + PAGE_ROWS })
       },
       { rootMargin: '600px 0px' },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [done, loadMore])
+  }, [allShown, listKey, rows])
 
   return (
     <Screen title={copy.movements.title}>
@@ -245,7 +252,7 @@ export function MovementsScreen() {
 
       {!expensesLoaded ? (
         <RowsSkeleton rows={6} />
-      ) : groups.length === 0 && (done || failed) ? (
+      ) : groups.length === 0 && !loading ? (
         <EmptyState
           icon={<ReceiptIcon size={48} weight="duotone" />}
           title={isFiltered ? copy.movements.emptyFilteredTitle : copy.movements.emptyTitle}
@@ -272,7 +279,7 @@ export function MovementsScreen() {
                 </ul>
               </section>
             ))}
-            {loading && <RowsSkeleton rows={3} />}
+            {loading && allShown && <RowsSkeleton rows={3} />}
           </div>
         </SelectionContext.Provider>
       )}
@@ -281,12 +288,17 @@ export function MovementsScreen() {
         {failed && (
           <p className={styles.note}>
             {copy.movements.loadFailed}{' '}
-            <button type="button" className={styles.linkButton} onClick={loadMore}>
+            <button type="button" className={styles.linkButton} onClick={retry}>
               {copy.movements.retry}
             </button>
           </p>
         )}
-        {done && groups.length > 0 && <p className={styles.note}>{copy.movements.endOfList}</p>}
+        {loading && loadedFrom && (
+          <p className={styles.note} role="status">
+            {fill(copy.movements.downloading, { mese: formatMonth(loadedFrom) })}
+          </p>
+        )}
+        {status === 'ready' && allShown && groups.length > 0 && <p className={styles.note}>{copy.movements.endOfList}</p>}
       </div>
 
       <AnimatePresence>

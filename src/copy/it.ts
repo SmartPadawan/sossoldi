@@ -316,6 +316,8 @@ export const copy = {
       'Fatto, non c’è più. Ripensamenti? Annulla, e alla svelta.',
     ],
     rejected: 'Il server non ha accettato la modifica. Riprova o controlla i dati.',
+    // The expense form: what was typed isn't lost (see outbox).
+    rejectedKept: 'Il server non ha accettato la spesa. La ritrovi in Home, per riprovare.',
     // Categories set as "Detraibile (730)" in Altro › Categorie.
     deductible: 'Detraibile (730)',
     deductibleHint: 'Finisce nel foglio 730 del report annuale. Serve lo scontrino.',
@@ -1012,6 +1014,8 @@ export const copy = {
     loadMore: 'Carica altre',
     loadFailed: 'Non riesco a caricare le spese più vecchie.',
     retry: 'Riprova',
+    // First time on this phone: the past is coming down, newest first.
+    downloading: 'Sto portando qui le spese vecchie, una volta sola: sono arrivato a {mese}.',
     endOfList: 'Fine della lista. Prima di qui, il nulla.',
     emptyTitle: 'Nessun movimento',
     empty: [
@@ -1558,6 +1562,24 @@ export const copy = {
       monthly: 'Report mensile',
       yearly: 'Report annuale',
     },
+  },
+
+  // Home: expenses the server didn't take (saved offline, refused later).
+  outbox: {
+    titleOne: 'Una spesa non è stata salvata',
+    titleMany: '{n} spese non sono state salvate',
+    intro: 'Quello che hai scritto è ancora su questo telefono, ma il server non l’ha accettato: finché non riprovi, nei totali non c’è.',
+    kindNew: 'spesa nuova',
+    kindEdit: 'modifica',
+    retry: 'Riprova',
+    discard: 'Scarta',
+    saved: 'Salvata. Questa volta davvero.',
+    refusedAgain: 'Niente da fare, il server la rifiuta ancora. Aggiorna l’app e riprova.',
+    offline: 'Serve la rete per riprovare.',
+    discardTitle: 'Scartare questa spesa?',
+    discardMessage: '“{titolo}”, {importo}: non resterà da nessuna parte.',
+    discardEditTitle: 'Scartare questa modifica?',
+    discardEditMessage: '“{titolo}” resta com’era prima della modifica.',
   },
 
   // Altro › Novità (contents in novita.json, at the root of the repository).

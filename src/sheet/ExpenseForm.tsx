@@ -270,7 +270,7 @@ export function ExpenseForm({ expense, history, onDone }: ExpenseFormProps) {
       : createExpense(id, input, user.uid, receiptChange)
     write.catch((error: unknown) => {
       console.warn('Write rejected', error)
-      showToast(copy.expense.rejected, 'error')
+      showToast(copy.expense.rejectedKept, 'error')
     })
     // Paid: the car's deadline moves to the next one.
     const moved = car && deadline?.kind && deadline.next ? { kind: deadline.kind, due: deadline.next } : null

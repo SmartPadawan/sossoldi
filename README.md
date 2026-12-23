@@ -3,6 +3,13 @@
 PWA per le spese di casa di una coppia: mobile-first, offline-first, sincronizzata tra due telefoni Android.
 Specifiche complete in [`PROMPT_SOSSOLDI.md`](PROMPT_SOSSOLDI.md), configurazione passo passo in [`SETUP.md`](SETUP.md).
 
+## Vuoi usarla a casa tua?
+
+Fatti la tua copia, con i dati nel tuo account Google: **[guida passo passo](SETUP.md)**. Si fa tutto dal browser, senza
+saper programmare. È gratis, e se rinunci alle foto degli scontrini non serve nemmeno una carta di pagamento.
+
+Il repository non contiene i dati di nessuno: ogni copia ha le proprie impostazioni e il proprio database.
+
 ## Stack
 
 Vite + React + TypeScript (strict) · `vite-plugin-pwa` (generateSW) · React Router · CSS Modules + design token ·
@@ -46,11 +53,6 @@ apps-script/                     report su Google Drive: sorgenti in src/, file 
 public/brand/, public/icons/     logo e icone (segnaposto)
 tests/rules/                     test delle regole · tests/unit/  test della logica
 ```
-
-## Farne la propria copia
-
-Il repository non contiene dati di nessuno: chi può entrare e il progetto Firebase sono impostazioni della copia
-([`SETUP.md`](SETUP.md), passi 9 e 12). Ognuno usa il proprio progetto Firebase e i propri dati.
 
 ## Licenza
 

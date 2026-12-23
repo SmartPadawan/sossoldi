@@ -5,6 +5,7 @@ import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Sheet } from '../components/Sheet'
 import { copy } from '../copy/it'
+import { photosEnabled } from '../firebase/config'
 import { useData } from '../data/data-context'
 import { DEFAULT_FILTERS, type MovementFilters } from './movementFilters'
 import { PERIOD_KEYS } from './periods'
@@ -118,22 +119,24 @@ export function FiltersSheet({ initial, onApply, onClose }: FiltersSheetProps) {
           </ul>
         </fieldset>
 
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>{copy.movements.receipt}</legend>
-          <div className={styles.chips}>
-            {(
-              [
-                ['any', copy.movements.receiptAny],
-                ['with', copy.movements.receiptWith],
-                ['without', copy.movements.receiptWithout],
-              ] as const
-            ).map(([value, label]) => (
-              <Chip key={value} selected={f.receipt === value} onClick={() => setF({ ...f, receipt: value })}>
-                {label}
-              </Chip>
-            ))}
-          </div>
-        </fieldset>
+        {photosEnabled && (
+          <fieldset className={styles.group}>
+            <legend className={styles.legend}>{copy.movements.receipt}</legend>
+            <div className={styles.chips}>
+              {(
+                [
+                  ['any', copy.movements.receiptAny],
+                  ['with', copy.movements.receiptWith],
+                  ['without', copy.movements.receiptWithout],
+                ] as const
+              ).map(([value, label]) => (
+                <Chip key={value} selected={f.receipt === value} onClick={() => setF({ ...f, receipt: value })}>
+                  {label}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         {members.size > 1 && (
           <fieldset className={styles.group}>

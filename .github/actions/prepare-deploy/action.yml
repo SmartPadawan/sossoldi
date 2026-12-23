@@ -14,6 +14,9 @@ inputs:
   local-day:
     description: The local patron's day and its jokes (secret FESTA_LOCALE)
     default: ''
+  photos:
+    description: '"no" to do without photos even if there is a bucket (secret FOTO)'
+    default: ''
 
 runs:
   using: composite
@@ -44,6 +47,7 @@ runs:
         EMAIL_AUTORIZZATE: ${{ inputs.emails }}
         CASE_DA_CHIUDERE: ${{ inputs.closing-houses }}
         FESTA_LOCALE: ${{ inputs.local-day }}
+        FOTO: ${{ inputs.photos }}
       run: node scripts/prepare-deploy.ts
     - name: Build
       shell: bash

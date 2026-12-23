@@ -23,6 +23,7 @@
 }
 
 .item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -50,4 +51,16 @@
 .addWrap {
   display: flex;
   justify-content: center;
+}
+
+/* A dot on Altro: a new version of the app is available. */
+.badge {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(50% + 12px);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--danger);
 }

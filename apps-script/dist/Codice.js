@@ -1,5 +1,9 @@
 // So'ssoldi – automatic reports. GENERATED FILE: do not edit here.
 // Source: apps-script/src (npm run build:apps-script). Setup: SETUP.md, "Report su Drive".
+var VERSIONE_SCRIPT = '06b4b231'
+
+var PROGETTO_FIREBASE = ''
+var ARCHIVIO_FOTO = ''
 
 var SoSsoldi = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
@@ -171,25 +175,20 @@ var SoSsoldi = (function(exports) {
 	}
 	//#endregion
 	//#region apps-script/src/config.ts
-	/**
-	* This file is the same for every installation: which Firebase project to
-	* work on is a script property (Project settings > Script properties), so
-	* it survives pasting a new version of the code. SETUP.md §19.2.
-	*/
-	const PROJECT_PROPERTY = "PROGETTO_FIREBASE";
-	/** Only needed when the bucket hasn't the usual name. */
-	const BUCKET_PROPERTY = "ARCHIVIO_FOTO";
+	function scriptVersion() {
+		return VERSIONE_SCRIPT;
+	}
 	function property(name) {
 		var _PropertiesService$ge;
 		return ((_PropertiesService$ge = PropertiesService.getScriptProperties().getProperty(name)) !== null && _PropertiesService$ge !== void 0 ? _PropertiesService$ge : "").trim();
 	}
 	function projectId() {
-		const id = property(PROJECT_PROPERTY);
-		if (!id) throw new Error(`Manca la proprietà ${PROJECT_PROPERTY}: Impostazioni progetto > Proprietà script > Aggiungi, con l'ID del progetto Firebase (SETUP.md, 19.2).`);
+		const id = PROGETTO_FIREBASE || property("PROGETTO_FIREBASE");
+		if (!id) throw new Error("Non so su quale progetto Firebase lavorare: copia lo script dall'app (Altro > Report su Drive), che lo scrive da sola.");
 		return id;
 	}
 	function bucket() {
-		return property(BUCKET_PROPERTY) || `${projectId()}.firebasestorage.app`;
+		return ARCHIVIO_FOTO || property("ARCHIVIO_FOTO") || `${projectId()}.firebasestorage.app`;
 	}
 	/**
 	* The house being worked on: every job runs once per house (see
@@ -1700,6 +1699,7 @@ var SoSsoldi = (function(exports) {
 			const result = work(fs);
 			fs.merge(meta(), {
 				lastError: null,
+				scriptVersion: scriptVersion(),
 				updatedAt: now()
 			});
 			return result;
@@ -1932,6 +1932,7 @@ var SoSsoldi = (function(exports) {
 		console.log(`${house} – Drive OK: ${rootFolder().getUrl()}`);
 		fs.merge(meta(), {
 			folderUrl: rootFolder().getUrl(),
+			scriptVersion: scriptVersion(),
 			updatedAt: now()
 		});
 	}

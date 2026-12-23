@@ -1,28 +1,33 @@
 /**
- * This file is the same for every installation: which Firebase project to
- * work on is a script property (Project settings > Script properties), so
- * it survives pasting a new version of the code. SETUP.md §19.2.
+ * Settings of this installation, at the top of the pasted file: the app's
+ * "Copia lo script" button fills them in (Altro > Report su Drive). Copied
+ * from the repository instead they are empty, and the script properties of
+ * the same names are used. SETUP.md §19.2.
  */
-const PROJECT_PROPERTY = 'PROGETTO_FIREBASE'
-/** Only needed when the bucket hasn't the usual name. */
-const BUCKET_PROPERTY = 'ARCHIVIO_FOTO'
+declare const PROGETTO_FIREBASE: string
+declare const ARCHIVIO_FOTO: string
+declare const VERSIONE_SCRIPT: string
+
+export function scriptVersion(): string {
+  return VERSIONE_SCRIPT
+}
 
 function property(name: string): string {
   return (PropertiesService.getScriptProperties().getProperty(name) ?? '').trim()
 }
 
 export function projectId(): string {
-  const id = property(PROJECT_PROPERTY)
+  const id = PROGETTO_FIREBASE || property('PROGETTO_FIREBASE')
   if (!id) {
     throw new Error(
-      `Manca la proprietà ${PROJECT_PROPERTY}: Impostazioni progetto > Proprietà script > Aggiungi, con l'ID del progetto Firebase (SETUP.md, 19.2).`,
+      "Non so su quale progetto Firebase lavorare: copia lo script dall'app (Altro > Report su Drive), che lo scrive da sola.",
     )
   }
   return id
 }
 
 export function bucket(): string {
-  return property(BUCKET_PROPERTY) || `${projectId()}.firebasestorage.app`
+  return ARCHIVIO_FOTO || property('ARCHIVIO_FOTO') || `${projectId()}.firebasestorage.app`
 }
 
 export interface House {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   housesInRules,
   parseHouses,
+  readFailure,
   rulesWithHouses,
   housesForApp,
   accessChanges,
@@ -115,5 +116,21 @@ describe('publishing', () => {
     )
     expect(accessChanges(before, before)).toEqual({ added: 0, removed: 0, moved: 0, closed: [] })
     expect(accessChanges(before, typo)).toEqual({ added: 0, removed: 0, moved: 2, closed: ['casa'] })
+  })
+
+  it('takes for missing only what surely is: photos must not vanish for a hiccup', () => {
+    const failure = (status: number, reason?: string) => ({
+      response: { status, data: { error: { details: reason ? [{ reason }] : [] } } },
+    })
+    expect(readFailure(failure(404))).toBe('missing')
+    expect(readFailure(failure(403, 'SERVICE_DISABLED'))).toBe('missing')
+    expect(
+      [failure(403), failure(403, 'IAM_PERMISSION_DENIED'), failure(500), new Error('timeout'), null].map(readFailure),
+    ).toEqual(Array(5).fill('unknown'))
+  })
+
+  it('knows which copy it is', () => {
+    expect(envFile('p', {}, houses, null, 'anna/sossoldi')).toContain('VITE_REPOSITORY=anna/sossoldi\n')
+    expect(envFile('p', {}, houses)).toContain('VITE_FIREBASE_STORAGE_BUCKET=\n')
   })
 })

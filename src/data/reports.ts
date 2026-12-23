@@ -22,6 +22,7 @@ const reportSchema = z.object({
 
 const metaSchema = z.object({
   folderUrl: z.string().optional(),
+  scriptVersion: z.string().optional(),
   monthly: reportSchema.nullable().optional(),
   yearly: reportSchema.nullable().optional(),
   recurring: z.object({ ranAt: timestampLike }).nullable().optional(),
@@ -41,6 +42,8 @@ export interface ReportLink {
 
 export interface ReportsStatus {
   folderUrl: string | null
+  /** Version of the script that last ran (none before the first versions had one). */
+  scriptVersion: string | null
   monthly: ReportLink | null
   yearly: ReportLink | null
   recurringAt: Date | null
@@ -71,6 +74,7 @@ export async function loadReportsStatus(): Promise<ReportsStatus | null> {
   const d = parsed.data
   return {
     folderUrl: d.folderUrl ?? null,
+    scriptVersion: d.scriptVersion ?? null,
     monthly: link(d.monthly),
     yearly: link(d.yearly),
     recurringAt: d.recurring?.ranAt.toDate() ?? null,

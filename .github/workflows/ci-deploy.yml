@@ -6,7 +6,7 @@
 #   FIREBASE_SERVICE_ACCOUNT  JSON key of the "github-deploy" service account;
 #                             the Firebase project is the key's
 #   EMAIL_AUTORIZZATE         who may enter, house by house
-# and two optional ones, FESTA_LOCALE and CASE_DA_CHIUDERE. Secrets and not
+# and three optional ones, FESTA_LOCALE, FOTO and CASE_DA_CHIUDERE. Secrets and not
 # variables: the logs of a public repository are public, and print variables.
 
 name: Verifica e pubblica
@@ -84,6 +84,7 @@ jobs:
           emails: ${{ secrets.EMAIL_AUTORIZZATE }}
           closing-houses: ${{ secrets.CASE_DA_CHIUDERE }}
           local-day: ${{ secrets.FESTA_LOCALE }}
+          photos: ${{ secrets.FOTO }}
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/firebase-sa.json"
@@ -103,10 +104,11 @@ jobs:
           emails: ${{ secrets.EMAIL_AUTORIZZATE }}
           closing-houses: ${{ secrets.CASE_DA_CHIUDERE }}
           local-day: ${{ secrets.FESTA_LOCALE }}
-      - name: Deploy (Hosting, Firestore rules and indexes, Storage rules)
+          photos: ${{ secrets.FOTO }}
+      - name: Deploy (Hosting, Firestore rules and indexes, Storage rules if there are photos)
         run: >-
           npx firebase deploy --non-interactive --config firebase.deploy.json --project "$FIREBASE_PROJECT"
-          --only hosting,firestore:rules,firestore:indexes,storage
+          --only "$DEPLOY_ONLY"
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/firebase-sa.json"

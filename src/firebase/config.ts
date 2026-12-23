@@ -21,6 +21,13 @@ export const firebaseConfig: FirebaseOptions = {
   appId: env.VITE_FIREBASE_APP_ID,
 }
 
+/**
+ * Photos (receipts, car documents) need Cloud Storage, which asks for a
+ * payment card: an installation can do without. Then there is no bucket and
+ * the app hides everything about photos (SETUP.md §7).
+ */
+export const photosEnabled = Boolean(firebaseConfig.storageBucket)
+
 const REQUIRED = ['apiKey', 'authDomain', 'projectId', 'appId'] as const
 
 export const missingConfigKeys: string[] = REQUIRED.filter((key) => !firebaseConfig[key])

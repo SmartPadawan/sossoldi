@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { Screen } from '../components/Screen'
 import { RowsSkeleton } from '../components/Skeleton'
 import { copy, fill } from '../copy/it'
+import { photosEnabled } from '../firebase/config'
 import { useData } from '../data/data-context'
 import type { Expense } from '../data/types'
 import { useExpensesWith } from '../data/useExpensesWith'
@@ -41,7 +42,7 @@ export function WarrantiesScreen() {
         {copy.warranties.back}
       </Link>
       <h1 className={styles.title}>{copy.warranties.title}</h1>
-      <p className={styles.intro}>{copy.warranties.intro}</p>
+      <p className={styles.intro}>{photosEnabled ? copy.warranties.intro : copy.warranties.introNoPhotos}</p>
 
       {!loaded && !failed ? (
         <RowsSkeleton rows={3} />

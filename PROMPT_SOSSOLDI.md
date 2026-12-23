@@ -55,7 +55,7 @@ Usa l'SDK Firebase JS modulare nella versione stabile più recente.
 
 ## 3. Vincoli di costo e configurazione Firebase
 
-Il progetto Firebase sarà sul piano **Blaze** (necessario per Cloud Storage), ma deve restare nelle quote gratuite.
+Il progetto Firebase è sul piano **Blaze** (necessario per Cloud Storage), ma deve restare nelle quote gratuite. *(Aggiunta successiva: le foto sono facoltative. Un'installazione senza Cloud Storage sta sul piano Spark, senza carta di pagamento, e l'app nasconde tutto ciò che riguarda le foto; per 730 e garanzia lo scontrino allora non è richiesto.)*
 
 - **Firestore**: database `(default)` in regione europea (`europe-west8` Milano, o `eur3`). Le quote gratuite giornaliere bastano ampiamente: tieni comunque i listener limitati al necessario (sezione 5.5).
 - **Cloud Storage**: il bucket di default va creato in **`us-central1`, `us-east1` o `us-west1`**, le uniche regioni coperte dalla fascia "Always Free" di Google Cloud Storage (5 GB/mese). Scrivilo in evidenza in `SETUP.md`, perché la regione non si può cambiare dopo.
@@ -293,7 +293,8 @@ Per esempio: "Budget annuali" in Spese, "Chi ha speso cosa per tutti e due" in A
 - **Regole dell'import**: le regole imparate (negozio → categoria), con ricerca; quelle la cui categoria non c'è più (eliminata o unita) in cima, "Da rivedere". Tocco per cambiare categoria, cestino per toglierla (con "Annulla").
 - **Garanzie**: gli acquisti ancora in garanzia (il primo a scadere in cima, evidenziato se scade entro 30 giorni) e quelli scaduti. Tocco per aprire la spesa e il suo scontrino.
 - **Categorie e budget**: elenco a due livelli, riordino con trascinamento, creazione/modifica (nome, icona, colore, animazione, **detrazioni e garanzia**, **fuori dai totali**), unione e spostamento (sezione 5.4), scelta dell'icona tra circa 270, divise per gruppi e con una ricerca per nome in italiano ("pizza", "bollette"); una nuova categoria prende da sola l'icona che il suo nome suggerisce finché non se ne sceglie una. **Suggerisci icone** propone per tutte le categorie e sottocategorie l'icona adatta al nome (con la spunta per tenere quelle attuali), budget mensile e soglie di avviso per le categorie principali. "Detrazioni e garanzia" è una scelta sola: Nessuna, Detraibile (730) o Garanzia; una sottocategoria può anche restare "Come la categoria".
-- **Report su Drive**: stato dell'ultimo export mensile e annuale (da `meta/reports`), con link diretti ai file.
+- **Report su Drive**: stato dell'ultimo export mensile e annuale (da `meta/reports`), con link diretti ai file. Per la prima casa anche lo script: come installarlo, i pulsanti che lo copiano già pronto e l'avviso quando quello installato è vecchio (`scriptVersion` in `meta/reports`).
+- **Novità** (`novita.json`): cosa è cambiato, versione per versione. In una copia (fork), la prima casa vede un pallino su Altro quando il repository originale ha una versione nuova, con i passi per aggiornare.
 - **Backup e ripristino**: "Esporta tutto in JSON" (categorie, spese, ricorrenti, eventi, profili) come rete di sicurezza, e **"Ripristina da un backup"**: si sceglie il file, l'app ne mostra il contenuto e chiede conferma, poi (solo con la rete) rimette i documenti che mancano e riporta come nel file quelli cambiati. Non elimina niente di quello aggiunto dopo il backup e non tocca i profili. Chi ne era l'autore resta tale; la data di creazione diventa quella del ripristino. Le foto degli scontrini eliminati non tornano (le copie restano su Drive).
 - **Profilo**: nome visualizzato e colore avatar; il riquadro **Sorpresa** (l'easter egg: un indizio finché non si trova, poi il sottotitolo segreto); account (email) ed **Esci**.
 - **Aspetto**:

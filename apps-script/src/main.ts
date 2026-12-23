@@ -1,7 +1,7 @@
 import { BALANCE_START_YEAR } from '../../src/balance/bilancio'
 import { fill } from '../../src/copy/it'
 import { reports } from '../../src/copy/reports'
-import { currentHouse, household, setHousehold, type House } from './config'
+import { currentHouse, household, scriptVersion, setHousehold, type House } from './config'
 import { copyReceipts, rootFolder, spreadsheetIn, yearFolder } from './drive'
 import type { Firestore } from './firestore'
 import { firestore, myEmail, todayRome } from './gas'
@@ -100,7 +100,7 @@ function run<T>(job: Job, work: (fs: Firestore) => T): T | undefined {
   const fs = firestore()
   try {
     const result = work(fs)
-    fs.merge(meta(), { lastError: null, updatedAt: now() })
+    fs.merge(meta(), { lastError: null, scriptVersion: scriptVersion(), updatedAt: now() })
     return result
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -332,5 +332,5 @@ function checkHouse(fs: Firestore): void {
     console.log(`${house} – nessuno scontrino questo mese: Storage non provato.`)
   }
   console.log(`${house} – Drive OK: ${rootFolder().getUrl()}`)
-  fs.merge(meta(), { folderUrl: rootFolder().getUrl(), updatedAt: now() })
+  fs.merge(meta(), { folderUrl: rootFolder().getUrl(), scriptVersion: scriptVersion(), updatedAt: now() })
 }

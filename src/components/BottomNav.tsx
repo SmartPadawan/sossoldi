@@ -7,12 +7,14 @@ import {
 import { NavLink } from 'react-router'
 import { copy } from '../copy/it'
 import { AddButton } from '../fan/AddButton'
+import { useUpdates } from '../updates/useUpdates'
 import styles from './BottomNav.module.css'
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${styles.item} ${styles.active}` : styles.item
 
 export function BottomNav() {
+  const updates = useUpdates()
   return (
     <nav className={styles.nav} aria-label={copy.nav.label}>
       <ul className={styles.list}>
@@ -41,6 +43,7 @@ export function BottomNav() {
           <NavLink to="/altro" className={itemClass}>
             <DotsThreeOutlineIcon size={26} aria-hidden="true" />
             {copy.nav.more}
+            {updates.length > 0 && <span className={styles.badge} role="img" aria-label={copy.news.badge} />}
           </NavLink>
         </li>
       </ul>

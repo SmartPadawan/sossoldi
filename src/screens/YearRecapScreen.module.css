@@ -1,0 +1,269 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-1));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.title {
+  font-size: var(--fs-24);
+  line-height: 1.2;
+}
+
+.years {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.years::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  container-type: inline-size;
+}
+
+.heading {
+  font-size: var(--fs-20);
+}
+
+.total {
+  margin-top: var(--space-2);
+  font-size: 2.5rem;
+  font-size: min(2.5rem, 14cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.small {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+/* The twelve months: the whole column is the button, not only the filled part. */
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 150px;
+  border-bottom: 1px solid var(--border);
+}
+
+.column {
+  width: min(70%, 24px);
+  height: var(--height);
+  border-radius: 4px 4px 0 0;
+  background: var(--border);
+  background: color-mix(in srgb, var(--primary) 35%, var(--surface));
+  transform-origin: bottom;
+  animation: grow 500ms var(--ease-out) backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    animation: none;
+  }
+}
+
+.highest .column,
+.highestSwatch {
+  background: var(--primary);
+}
+
+.lightest .column,
+.lightestSwatch {
+  background: var(--accent);
+}
+
+.initial {
+  min-height: 24px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+.highest .initial,
+.lightest .initial {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-15);
+  list-style: none;
+}
+
+.marks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.facts svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.facts li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expenses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.when {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link svg {
+  flex: none;
+}
+
+.linkButton {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}

@@ -17,6 +17,7 @@ import { incomingNames, stillToCome } from '../recurring/selectors'
 import { isNewForMe, useLastVisit } from '../insights/lastVisit'
 import { ExpenseRow } from '../expenses/ExpenseRow'
 import { MonthRecapCard } from '../insights/MonthRecapCard'
+import { YearRecapCard } from '../insights/YearRecapCard'
 import { DueCard } from '../recurring/DueCard'
 import { usePick } from '../hooks/usePick'
 import { specialDay } from '../insights/localDay'
@@ -121,6 +122,8 @@ export function HomeScreen() {
       </section>
 
       <ShortcutButtons />
+
+      <YearRecapCard />
 
       <MonthRecapCard />
 

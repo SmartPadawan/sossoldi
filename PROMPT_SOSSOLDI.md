@@ -210,6 +210,7 @@ Scorciatoie Android (pressione prolungata sull'icona, dal manifest): "Nuova spes
 2. **Totale del mese corrente**, grande, con confronto rispetto allo stesso giorno del mese precedente ("+12% rispetto a quest'ora il mese scorso"). Solo informazione: stesso aspetto neutro sia che si spenda di più sia di meno. Sotto, **"Ancora in arrivo: 821,97 € (affitto, Unipol, Wind Tre e altre 4)"**: le ricorrenti attive con scadenza dopo oggi e fino a fine mese (importo fisso o stima) più le bollette "da confermare" del mese, esclusi i "fuori dai totali"; un tocco apre le ricorrenti. Così il totale di metà mese non inganna. Poi "Speso da ciascuno" solo se attivato in Altro › Aspetto.
    Subito sotto, le prime 6 **scorciatoie** (Altro › Scorciatoie) come bottoni quadrati stondati, tre per riga: icona, nome, importo. Un tocco su una con importo salva subito la spesa (data di oggi, avviso con Annulla per 9 secondi); senza importo apre il foglio compilato. Senza scorciatoie non compare niente.
 3. **Com'è andato il mese scorso**: nei primi 7 giorni del mese, un riepilogo chiudibile del mese precedente (totale, confronto, categorie che hanno pesato di più con un commento su quella più pesante).
+   A gennaio, prima di questo, **Com'è andato l'anno**: totale e confronto con l'anno prima, "Guarda l'anno" apre la pagina di Analisi. Chiuso una volta non torna, su quel telefono.
 4. **Saldi di fine anno**: dal 31 dicembre a fine gennaio, finché mancano i saldi al 31 dicembre dell'anno appena finito, un riquadro "Fine anno: i saldi dei conti" con "Segna i saldi" (apre il foglio in Altro › Bilancio). Sparisce per tutti e due appena uno li salva.
 5. **Da confermare**: riquadro con le ricorrenti in sospeso (sezione 7), visibile solo se ce ne sono.
 6. **Budget**: barre di avanzamento delle categorie principali con budget, ordinate per percentuale usata. Colore e icona per stato: normale, avviso (soglia superata), sforato (oltre 100%). La sezione non compare se nessuna categoria ha un budget.
@@ -251,6 +252,8 @@ In modifica:
 
 ### 6.4 Analisi
 Vedi sezione 13.
+
+**L'anno in breve** (`/analisi/anno/2026`, in cima ad Analisi): un anno su una pagina, con la scelta dell'anno; a gennaio si apre su quello appena finito. Totale, confronto, media mensile; dodici colonne (più caro e più leggero in evidenza, un tocco apre i movimenti del mese); categorie con la variazione; cosa è cambiato di più, in euro; le cinque spese più alte; gli eventi con lo speso nell'anno; curiosità. Conti in `src/insights/yearRecap.ts`: solo spese confermate, "fuori dai totali" a parte; l'anno in corso si confronta con gli stessi giorni dell'anno prima; se all'anno prima manca anche un solo mese niente percentuali; il mese in corso non entra nella media. Non dice chi ha speso di più, di proposito.
 
 ### 6.5 Altro
 Una pagina corta, divisa per gruppi; ogni voce apre una sua pagina con "‹ Altro" in alto. In cima il **profilo**

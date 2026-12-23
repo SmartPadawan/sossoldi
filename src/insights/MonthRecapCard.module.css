@@ -83,3 +83,13 @@
   font-size: var(--fs-15);
   font-style: italic;
 }
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: none;
+}

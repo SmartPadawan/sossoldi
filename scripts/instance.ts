@@ -66,7 +66,7 @@ export function housesForApp(houses: HouseEmails[]): string {
 }
 
 /**
- * Reads the optional variable FESTA_LOCALE, the local patron's day:
+ * Reads the optional secret FESTA_LOCALE, the local patron's day:
  *   07/12
  *   Buon Sant'Ambrogio, {nome}!
  *   Segnata. Panettone compreso?

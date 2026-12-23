@@ -9,10 +9,10 @@ inputs:
     description: Who may enter, house by house (secret EMAIL_AUTORIZZATE)
     required: true
   closing-houses:
-    description: Houses left without accounts on purpose (variable CASE_DA_CHIUDERE)
+    description: Houses left without accounts on purpose (secret CASE_DA_CHIUDERE)
     default: ''
   local-day:
-    description: The local patron's day and its jokes (variable FESTA_LOCALE)
+    description: The local patron's day and its jokes (secret FESTA_LOCALE)
     default: ''
 
 runs:

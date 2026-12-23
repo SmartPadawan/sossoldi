@@ -32,7 +32,9 @@ commit e pull request; mai righe copiate da estratti conto veri.
 devono poter ricevere gli aggiornamenti senza conflitti. Vengono dai secret `EMAIL_AUTORIZZATE` e
 `FIREBASE_SERVICE_ACCOUNT` alla pubblicazione (`scripts/prepare-deploy.ts`, `scripts/instance.ts`); nelle regole, in
 `.env` e nei test ci sono solo account inventati `@example.com`. Lo script dei report legge il progetto dalla proprietà
-`PROGETTO_FIREBASE` e le case da Firestore. La festa del patrono è la variabile facoltativa `FESTA_LOCALE`.
+`PROGETTO_FIREBASE` e le case da Firestore. La festa del patrono è il secret facoltativo `FESTA_LOCALE`.
+Anche i **registri delle Actions sono pubblici**: mai stampare email, ID del progetto o altre impostazioni, e niente
+variabili del repository (GitHub le stampa in chiaro), solo secret.
 
 Formattazione: `.prettierrc.json` (apici singoli, niente punto e virgola, 120 colonne). Molti file vecchi non
 sono formattati: passare prettier solo sui file nuovi, non su quelli toccati di poco.

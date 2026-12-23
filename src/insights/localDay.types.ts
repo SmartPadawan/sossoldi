@@ -8,7 +8,7 @@ export interface DayTexts {
 
 /**
  * The local patron's day: every installation can have its own, with its own
- * jokes. It is the optional repository variable FESTA_LOCALE (SETUP.md §18),
+ * jokes. It is the optional repository secret FESTA_LOCALE (SETUP.md §18),
  * passed by scripts/prepare-deploy.ts as VITE_LOCAL_DAY.
  */
 export interface LocalDay extends DayTexts {

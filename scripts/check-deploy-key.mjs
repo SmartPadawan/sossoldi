@@ -33,6 +33,9 @@ if (key.type !== 'service_account' || typeof key.private_key !== 'string' || !ke
   )
 }
 
+// The project id is the address of the app: on a public repository the logs
+// are public, so from here on they show *** in its place.
+if (process.env.GITHUB_ACTIONS && key.project_id) console.log(`::add-mask::${key.project_id}`)
 console.log(`Account di servizio: ${key.client_email}`)
 console.log(`Progetto Firebase: ${key.project_id}`)
 

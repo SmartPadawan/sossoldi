@@ -62,12 +62,12 @@ function readLocalDay(): LocalDay | null {
   try {
     return parseLocalDay(process.env.FESTA_LOCALE ?? '')
   } catch (error) {
-    return fail(`${messageOf(error)} Si corregge nelle variabili del repository (SETUP.md, passo 18).`)
+    return fail(`${messageOf(error)} Si corregge nei secret del repository (SETUP.md, passo 18).`)
   }
 }
 
 const localDay = readLocalDay()
-console.log(localDay ? `Festa locale: ${localDay.day}` : 'Festa locale: nessuna.')
+console.log(localDay ? 'Festa locale: impostata.' : 'Festa locale: nessuna.')
 
 /** The Firestore rules online now, or null at the first publication. */
 async function publishedRules(): Promise<string | null> {
@@ -100,7 +100,7 @@ if (published === null) {
     fail(
       `Con questo elenco nessuno entrerebbe più nella casa ${unexpected.map(hint).join(', ')}, che oggi è in uso. ` +
         'Controlla il nome della casa in EMAIL_AUTORIZZATE (SETUP.md, passo 12). ' +
-        'Se vuoi davvero chiuderla, scrivi il suo nome nella variabile CASE_DA_CHIUDERE.',
+        'Se vuoi davvero chiuderla, scrivi il suo nome nel secret CASE_DA_CHIUDERE.',
     )
   }
 }
@@ -113,7 +113,7 @@ async function webConfig(): Promise<WebConfig> {
     const { apps = [] } = await get<{ apps?: { appId: string; displayName?: string }[] }>(api)
     const app = apps.find((a) => /ssoldi/i.test(a.displayName ?? '')) ?? apps[0]
     if (!app) return fail(`Nel progetto ${project} non c'è ancora un'app web: creala (SETUP.md, passo 4).`)
-    console.log(`App web: ${app.appId}${apps.length > 1 ? ` (scelta tra ${apps.length})` : ''}`)
+    console.log(`App web trovata${apps.length > 1 ? ` (scelta tra ${apps.length})` : ''}.`)
     return await get<WebConfig>(`${api}/${app.appId}/config`)
   } catch (error) {
     return fail(

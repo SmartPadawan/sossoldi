@@ -295,9 +295,9 @@ amici: email-amici@gmail.com
 
 Il nome prima dei due punti (lettere senza accenti e numeri, senza spazi) indica dove stanno i dati di quella casa:
 **non cambiarlo mai**. Se per sbaglio lo cambi, la pubblicazione si ferma e ti avvisa, e l'app resta com'era. Se vuoi
-davvero chiudere una casa, nella stessa pagina apri la scheda **Variables** e crea la variabile `CASE_DA_CHIUDERE` con il
-suo nome. I dati restano su Firestore. Lo script dei report continua a lavorare anche per quella casa e la cartella resta
-condivisa: per smettere, cancella i dati dalla console Firebase e togli la condivisione su Drive.
+davvero chiudere una casa, nella stessa pagina crea il secret `CASE_DA_CHIUDERE` con il suo nome. I dati restano su
+Firestore. Lo script dei report continua a lavorare anche per quella casa e la cartella resta condivisa: per smettere,
+cancella i dati dalla console Firebase e togli la condivisione su Drive.
 
 Per una casa nuova vedi il passo 22.
 
@@ -332,7 +332,7 @@ reinstalla l'app.
 | Cloud Storage (solo regioni USA) | 5 GB; 5.000 caricamenti e 50.000 letture al mese | foto compresse sotto i 300 KB |
 | Hosting | 10 GB di spazio, 360 MB di traffico al giorno | pochi MB |
 | Authentication (Google) | gratuita | pochi utenti |
-| GitHub Actions (repository privato) | 2.000 minuti al mese | circa 3–5 minuti a pubblicazione |
+| GitHub Actions | gratis per i repository pubblici; per i privati una quota al mese | circa 5 minuti a pubblicazione |
 | Apps Script | gratuito con il tuo account Google | 1 esecuzione al giorno + report mensili |
 
 - **Niente Cloud Functions**: le automazioni girano su Apps Script (passo 19).
@@ -476,8 +476,8 @@ diventano rossi finché non è aggiornato) e poi ricopialo come al passo 19.6.
 Nei giorni speciali (Natale, Pasqua, Ferragosto…) l'app saluta in Home e cambia le battute dopo ogni spesa. Potete
 aggiungere un giorno tutto vostro, senza toccare i file:
 
-1. Su GitHub: **Settings** → **Secrets and variables** → **Actions** → scheda **Variables** → **New repository variable**.
-2. **Name**: `FESTA_LOCALE`. **Value**: la data nella prima riga (giorno/mese), poi una battuta per riga. Quelle con
+1. Su GitHub: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+2. **Name**: `FESTA_LOCALE`. **Secret**: la data nella prima riga (giorno/mese), poi una battuta per riga. Quelle con
    `{nome}` sono i saluti in Home, le altre compaiono dopo aver salvato una spesa. Ne serve almeno una per tipo:
 
    ```
@@ -486,7 +486,7 @@ aggiungere un giorno tutto vostro, senza toccare i file:
    Segnata. Panettone compreso?
    ```
 
-3. **Add variable**, poi ripubblica: **Actions** → **Verifica e pubblica** → **Run workflow** → ramo `main`.
+3. **Add secret**, poi ripubblica: **Actions** → **Verifica e pubblica** → **Run workflow** → ramo `main`.
 
 
 ---

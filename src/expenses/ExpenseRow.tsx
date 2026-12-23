@@ -7,32 +7,34 @@ import {
   TrendUpIcon,
 } from '@phosphor-icons/react'
 import { AnimatePresence } from 'motion/react'
-import { useId, useState } from 'react'
+import { memo, useContext, useId, useState } from 'react'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { Avatar } from '../components/Avatar'
 import { copy, fill } from '../copy/it'
-import { useData } from '../data/data-context'
+import { UnusualContext, useData } from '../data/data-context'
 import { categoryPath, displayTitle, isOutOfTotals } from '../data/selectors'
 import type { Expense } from '../data/types'
 import { formatCents } from '../lib/money'
 import { rememberExpense } from '../sheet/recentlySeen'
 import { useLongPress } from '../hooks/useLongPress'
-import { useExpenseSheet } from '../sheet/useExpenseSheet'
+import { useOpenExpense } from '../sheet/useExpenseSheet'
 import { useCurrentUser } from '../auth/auth-context'
 import { isNewForMe, useLastVisit } from '../insights/lastVisit'
-import { unusualIdsCached } from '../insights/unusual'
 import { ExpenseMenu } from './ExpenseMenu'
 import { useSelection } from './selection-context'
 import styles from './ExpenseRow.module.css'
 
-/** One expense in a list; a tap opens it for editing (or selects it, in Movimenti's selection mode). */
-export function ExpenseRow({ expense }: { expense: Expense }) {
-  const { categoryById, members, liveExpenses, outOfTotals } = useData()
+/**
+ * One expense in a list; a tap opens it for editing (or selects it, in Movimenti's selection mode).
+ * Memo: lists are long, and a change usually touches one row.
+ */
+export const ExpenseRow = memo(function ExpenseRow({ expense }: { expense: Expense }) {
+  const { categoryById, members, outOfTotals } = useData()
   const out = isOutOfTotals(expense, outOfTotals)
-  const unusual = unusualIdsCached(liveExpenses).has(expense.id)
+  const unusual = useContext(UnusualContext).has(expense.id)
   const user = useCurrentUser()
   const fresh = isNewForMe(expense, user.uid, useLastVisit())
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   const main = categoryById.get(expense.categoryId)
   const sub = expense.subcategoryId ? categoryById.get(expense.subcategoryId) : undefined
   const title = displayTitle(expense, categoryById)
@@ -125,4 +127,4 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
       </AnimatePresence>
     </>
   )
-}
+})

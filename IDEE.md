@@ -34,11 +34,12 @@ avviso di versione nuova). Manca:
   backup è solo manuale e non contiene le regole dell'import.
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
 - **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
-- **Ottimizzazione a tappe** (fatte: storico sul telefono e salvataggi rifiutati; prove nel browser e librerie):
-  1. *Avvio e fluidità*: il primo avvio scarica circa 590 kB compressi; pesano le icone delle categorie (60) e le
-     animazioni (46). La compressione delle foto scarica un componente da un sito esterno (jsdelivr): tenerlo nell'app. I dati condivisi (`DataProvider`) ridisegnano tutte le schermate a ogni modifica: dividerli.
-  2. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
-  3. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
+- **Ottimizzazione a tappe** (fatte: storico sul telefono e salvataggi rifiutati; prove nel browser e librerie; avvio e
+  fluidità):
+  1. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
+  2. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
+- **Icone delle categorie in due pezzi.** Il catalogo pesa 60 kB e si scarica al primo avvio, dopo l'app. Dividerlo
+  servirebbe solo a chi usa le icone di partenza: rimandato, il guadagno è piccolo.
 
 ## Rimandate
 

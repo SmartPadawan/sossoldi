@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useData } from '../data/data-context'
+import { useLiveExpenses } from '../data/data-context'
 import type { Expense } from '../data/types'
 import type { Ymd } from '../lib/dates'
 import { requestHistory, useHistory } from './store'
@@ -21,7 +21,7 @@ export interface AllExpenses {
  * ones (the other phone's edits show at once), the history for the older.
  */
 export function useAllExpenses(from: Ymd | null = null): AllExpenses {
-  const { liveExpenses, liveFrom, expensesLoaded } = useData()
+  const { liveExpenses, expensesLoaded, liveFrom } = useLiveExpenses()
   const needsOlder = from === null || from < liveFrom
   const history = useHistory(needsOlder)
 

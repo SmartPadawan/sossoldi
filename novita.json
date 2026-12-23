@@ -1,5 +1,15 @@
 [
   {
+    "numero": 5,
+    "data": "2026-12-23",
+    "titolo": "Più veloce",
+    "punti": [
+      "L'app si apre prima, sia la prima volta sia tutti i giorni.",
+      "Movimenti non rallenta più quando ci sono tante spese o ne arriva una dall'altro telefono.",
+      "Le foto degli scontrini si rimpiccioliscono solo sul telefono, senza scaricare niente da altri siti."
+    ]
+  },
+  {
     "numero": 4,
     "data": "2026-12-23",
     "titolo": "Com'è andato l'anno",

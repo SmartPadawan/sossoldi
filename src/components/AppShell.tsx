@@ -1,5 +1,5 @@
 import { MotionConfig } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { copy, fill } from '../copy/it'
 import { CelebrationProvider } from '../celebrations/CelebrationProvider'
@@ -10,6 +10,7 @@ import { OutboxChecker } from '../outbox/OutboxChecker'
 import { ReceiptUploader } from '../receipts/ReceiptUploader'
 import { RecurringGenerator } from '../recurring/RecurringGenerator'
 import { ExpenseSheet } from '../sheet/ExpenseSheet'
+import { OpenExpenseContext, useExpenseSheet } from '../sheet/useExpenseSheet'
 import { BottomNav } from './BottomNav'
 import { OfflineBanner } from './OfflineBanner'
 import { ToastProvider } from './ToastProvider'
@@ -19,6 +20,7 @@ const TITLES: Record<string, string> = {
   '/': copy.nav.home,
   '/movimenti': copy.nav.movements,
   '/analisi': copy.nav.analysis,
+  '/analisi/anno': copy.yearRecap.menu,
   '/altro': copy.nav.more,
   '/altro/categorie': copy.categories.title,
   '/altro/ricorrenti': copy.recurring.title,
@@ -43,7 +45,7 @@ const TITLES: Record<string, string> = {
 function PageTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const screen = TITLES[pathname]
+    const screen = TITLES[pathname.replace(/^(\/analisi\/anno)\/.*/, '$1')]
     document.title = screen ? fill(copy.pageTitle, { schermata: screen }) : copy.app.name
   }, [pathname])
   return null
@@ -55,23 +57,31 @@ function LaunchQueueHandler() {
   return null
 }
 
+/** Follows the URL for the rows of every list, which would otherwise redraw each time a sheet opens. */
+function OpenExpense({ children }: { children: ReactNode }) {
+  const { open } = useExpenseSheet()
+  return <OpenExpenseContext.Provider value={open}>{children}</OpenExpenseContext.Provider>
+}
+
 export function AppShell() {
   return (
     <MotionConfig reducedMotion="user">
       <DataProvider>
         <ToastProvider>
           <CelebrationProvider>
-            <div className={styles.shell}>
-              <OfflineBanner />
-              <Outlet />
-              <BottomNav />
-              <ExpenseSheet />
-              <PageTitle />
-              <LaunchQueueHandler />
-              <OutboxChecker />
-              <ReceiptUploader />
-              <RecurringGenerator />
-            </div>
+            <OpenExpense>
+              <div className={styles.shell}>
+                <OfflineBanner />
+                <Outlet />
+                <BottomNav />
+                <ExpenseSheet />
+                <PageTitle />
+                <LaunchQueueHandler />
+                <OutboxChecker />
+                <ReceiptUploader />
+                <RecurringGenerator />
+              </div>
+            </OpenExpense>
           </CelebrationProvider>
         </ToastProvider>
       </DataProvider>

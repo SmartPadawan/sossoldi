@@ -10,7 +10,7 @@ import { Screen } from '../components/Screen'
 import { RowsSkeleton } from '../components/Skeleton'
 import { copy, fill } from '../copy/it'
 import { updateExpenses, type BulkChange } from '../data/bulk'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { searchSuggestions } from '../data/search'
 import { compareNewestFirst, filterExpenses, groupByDay, sumCents } from '../data/selectors'
 import { BulkEditSheet } from '../expenses/BulkEditSheet'
@@ -34,7 +34,8 @@ const PAGE_ROWS = 60
 
 export function MovementsScreen() {
   const user = useCurrentUser()
-  const { today, expensesLoaded, categoryById, eventById, outOfTotals, cars } = useData()
+  const { today, categoryById, eventById, outOfTotals, cars } = useData()
+  const { expensesLoaded } = useLiveExpenses()
   const { showToast } = useToast()
   const { removeMany } = useExpenseActions()
   const location = useLocation()
@@ -165,7 +166,8 @@ export function MovementsScreen() {
   const sentinel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const node = sentinel.current
-    if (!node || allShown) return
+    // Before the recent ones arrive the list isn't on screen: its end always looks close.
+    if (!node || allShown || !expensesLoaded) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) setPaging({ key: listKey, rows: rows + PAGE_ROWS })
@@ -174,7 +176,7 @@ export function MovementsScreen() {
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [allShown, listKey, rows])
+  }, [allShown, listKey, rows, expensesLoaded])
 
   return (
     <Screen title={copy.movements.title}>

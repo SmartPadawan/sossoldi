@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useToast } from '../components/toast-context'
 import { copy } from '../copy/it'
 import { toExpense } from '../data/convert'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { expenseRef, expensesCol } from '../data/refs'
 import type { Expense } from '../data/types'
 import { ExpenseForm } from './ExpenseForm'
@@ -26,7 +26,8 @@ type Loaded = { state: 'loading' } | { state: 'missing' } | { state: 'ready'; ex
 /** Renders the expense sheet when the URL says so (?spesa=...). */
 export function ExpenseSheet() {
   const { current, close } = useExpenseSheet()
-  const { liveExpenses, pendingExpenses, ready, needsNetwork } = useData()
+  const { ready, needsNetwork } = useData()
+  const { liveExpenses, pendingExpenses } = useLiveExpenses()
   const { showToast } = useToast()
   const [history, setHistory] = useState<Expense[]>([])
   const [fetched, setFetched] = useState<{ id: string; expense: Expense | null } | null>(null)

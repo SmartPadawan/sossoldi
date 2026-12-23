@@ -1,4 +1,4 @@
-import { addDays, addMonths, differenceInCalendarDays, format, getDaysInMonth, isValid, parse, startOfISOWeek } from 'date-fns'
+import { addDays, addMonths, differenceInCalendarDays, format, getDaysInMonth, isValid, startOfISOWeek } from 'date-fns'
 import { it } from 'date-fns/locale'
 
 /**
@@ -26,16 +26,28 @@ export function todayRome(): Ymd {
   return romeYmd()
 }
 
+const YMD = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+
 export function isYmd(value: string): boolean {
-  return /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value) && isValid(fromYmd(value))
+  return YMD.test(value) && isValid(fromYmd(value))
 }
 
+/**
+ * By hand, not with date-fns' parser and formatter: every expense read goes
+ * through here, thousands at a time.
+ */
 export function fromYmd(ymd: Ymd): Date {
-  return parse(ymd, 'yyyy-MM-dd', new Date(2000, 0, 1))
+  if (!YMD.test(ymd)) return new Date(NaN)
+  const month = Number(ymd.slice(5, 7)) - 1
+  const date = new Date(Number(ymd.slice(0, 4)), month, Number(ymd.slice(8, 10)))
+  // "2026-02-30" would become 2 March.
+  return date.getMonth() === month ? date : new Date(NaN)
 }
 
 export function toYmd(date: Date): Ymd {
-  return format(date, 'yyyy-MM-dd')
+  if (!isValid(date)) throw new RangeError('Invalid date')
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${String(date.getFullYear()).padStart(4, '0')}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
 export function addDaysYmd(ymd: Ymd, days: number): Ymd {

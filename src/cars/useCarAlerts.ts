@@ -1,15 +1,16 @@
 import { useCallback, useMemo } from 'react'
 import { copy } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import type { Car, CarDeadline, Expense } from '../data/types'
 import { setNewExpenseDraft } from '../sheet/newExpenseDraft'
-import { NEW_EXPENSE, useExpenseSheet } from '../sheet/useExpenseSheet'
+import { NEW_EXPENSE, useOpenExpense } from '../sheet/useExpenseSheet'
 import { carAlerts, deadlineCategory, type CarAlert } from './deadlines'
 import { carStats } from './stats'
 
 /** Only the expenses already at hand (the last two months): Home must not read a car's whole history. */
 export function useCarAlerts(): CarAlert[] {
-  const { cars, liveExpenses, today } = useData()
+  const { cars, today } = useData()
+  const { liveExpenses } = useLiveExpenses()
   return useMemo(
     () =>
       carAlerts(cars, today, (car) => {
@@ -25,7 +26,7 @@ export function useCarAlerts(): CarAlert[] {
 /** "Segna pagato": a new expense for that deadline, with the category of the last time if known. */
 export function useMarkPaid() {
   const { categories } = useData()
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   return useCallback(
     (car: Car, kind: CarDeadline, last: Expense | null = null) => {
       const category = last ?? deadlineCategory(kind, categories)

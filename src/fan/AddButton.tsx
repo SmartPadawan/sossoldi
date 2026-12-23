@@ -5,11 +5,11 @@ import { safeLocalStorage } from '../budget/budget'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { useToast } from '../components/toast-context'
 import { copy } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { quickCategories } from '../data/selectors'
 import type { Category } from '../data/types'
 import { setNewExpenseDraft } from '../sheet/newExpenseDraft'
-import { NEW_EXPENSE, useExpenseSheet } from '../sheet/useExpenseSheet'
+import { NEW_EXPENSE, useOpenExpense } from '../sheet/useExpenseSheet'
 import styles from './AddButton.module.css'
 import { arcAngles, hitTest, ringAngles, type Offset } from './geometry'
 
@@ -62,9 +62,10 @@ function at(angle: number, radius: number): Offset {
  * subcategories, release in the middle for an empty one, outside to cancel.
  */
 export function AddButton() {
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   const { showToast } = useToast()
-  const { liveExpenses, today, mainCategories, categoryById, subcategoriesOf, events, ready } = useData()
+  const { today, mainCategories, categoryById, subcategoriesOf, events, ready } = useData()
+  const { liveExpenses } = useLiveExpenses()
   const [fanOpen, setFanOpen] = useState(false)
   const [center, setCenter] = useState<Offset>({ x: 0, y: 0 })
   const [hovered, setHovered] = useState<Target | null>(null)

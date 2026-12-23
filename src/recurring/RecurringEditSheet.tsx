@@ -12,7 +12,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/toast-context'
 import { copy, fill } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { createRecurring, deleteRecurring, newRecurringId, setRecurringActive, updateRecurring } from '../data/recurring'
 import type { AmountType, Recurring, RecurringInput } from '../data/types'
 import { useOnline } from '../hooks/useOnline'
@@ -40,7 +40,8 @@ interface RecurringEditSheetProps {
 export function RecurringEditSheet({ recurring, draft, onSaved, onClose }: RecurringEditSheetProps) {
   const user = useCurrentUser()
   const online = useOnline()
-  const { today, mainCategories, categoryById, subcategoriesOf, pendingExpenses, members, cars } = useData()
+  const { today, mainCategories, categoryById, subcategoriesOf, members, cars } = useData()
+  const { pendingExpenses } = useLiveExpenses()
   const { showToast } = useToast()
   const ids = { form: useId(), title: useId(), amount: useId(), day: useId(), note: useId() }
 

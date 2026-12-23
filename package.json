@@ -23,7 +23,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "browser-image-compression": "^2.0.2",
     "date-fns": "^4.4.0",
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.1",
     "idb-keyval": "^6.3.0",
     "motion": "^13.5.1",
     "react": "^19.3.1",
@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@firebase/rules-unit-testing": "^5.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "1.63.0",
     "@types/google-apps-script": "^2.0.19",
     "@types/node": "^26.6.12",

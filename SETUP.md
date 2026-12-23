@@ -462,7 +462,7 @@ sincronizzano). Se ricompare sempre nello stesso punto, segnalalo
 ## 16. Appendice: sviluppo sul computer (facoltativo)
 
 Non serve per usare l'app: GitHub ripete tutti i controlli a ogni modifica. Se un giorno vuoi
-lavorare in locale servono **Node.js 22+** e **Java 21+** (per gli emulatori):
+lavorare in locale servono **Node.js 24+** e **Java 21+** (per gli emulatori):
 
 ```bash
 npm install

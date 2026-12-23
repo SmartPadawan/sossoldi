@@ -1,5 +1,6 @@
 import {
   ArrowLeftIcon,
+  CalendarCheckIcon,
   CaretRightIcon,
   ChartBarHorizontalIcon,
   ChartBarIcon,
@@ -10,7 +11,7 @@ import {
 } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   breakdown,
   foldSmall,
@@ -191,6 +192,15 @@ export function AnalysisScreen() {
 
   return (
     <Screen title={copy.analysis.title}>
+      <Link to="/analisi/anno" className={styles.yearLink}>
+        <CalendarCheckIcon size={24} weight="duotone" aria-hidden="true" />
+        <span className={styles.yearText}>
+          <strong>{copy.yearRecap.menu}</strong>
+          <span>{copy.yearRecap.menuHint}</span>
+        </span>
+        <CaretRightIcon size={18} aria-hidden="true" />
+      </Link>
+
       {/* Filters: one row above everything they scope. */}
       <div className={styles.filters}>
         <div className={styles.periods} role="group" aria-label={copy.analysis.period}>

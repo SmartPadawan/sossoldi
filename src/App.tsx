@@ -38,6 +38,7 @@ const AppearanceScreen = lazy(() =>
 const ImportHistoryScreen = lazy(() =>
   import('./screens/more/ImportHistoryScreen').then((m) => ({ default: m.ImportHistoryScreen })),
 )
+const YearRecapScreen = lazy(() => import('./screens/YearRecapScreen').then((m) => ({ default: m.YearRecapScreen })))
 const ImportRulesScreen = lazy(() =>
   import('./screens/more/ImportRulesScreen').then((m) => ({ default: m.ImportRulesScreen })),
 )
@@ -67,6 +68,8 @@ const router = createBrowserRouter([
       // Android shortcuts "Scorciatoia 1/2/3" (manifest): the first shortcuts of the list.
       { path: 'scorciatoia/:n', element: <ShortcutLaunch /> },
       { path: 'analisi', element: <Lazy><AnalysisScreen /></Lazy> },
+      { path: 'analisi/anno', element: <Lazy><YearRecapScreen /></Lazy> },
+      { path: 'analisi/anno/:year', element: <Lazy><YearRecapScreen /></Lazy> },
       { path: 'altro', element: <MoreScreen /> },
       { path: 'altro/profilo', element: <Lazy><ProfileScreen /></Lazy> },
       { path: 'altro/aspetto', element: <Lazy><AppearanceScreen /></Lazy> },

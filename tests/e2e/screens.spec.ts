@@ -7,6 +7,7 @@ const SCREENS: [path: string, text: string | RegExp][] = [
   ['/', /Speso a/],
   ['/movimenti', 'Fine della lista'],
   ['/analisi', 'Speso nel periodo'],
+  ['/analisi/anno', 'Mese per mese'],
   ['/altro', 'Spese ricorrenti'],
   ['/altro/categorie', 'Economia di casa'],
   ['/altro/scorciatoie', 'Nuova scorciatoia'],

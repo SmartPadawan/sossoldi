@@ -195,3 +195,38 @@
   color: var(--text-muted);
   font-size: var(--fs-13);
 }
+
+.yearLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.yearLink:active {
+  transform: scale(var(--press-scale));
+}
+
+.yearLink svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.yearText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.yearText span {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}

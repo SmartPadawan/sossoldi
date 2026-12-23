@@ -32,7 +32,6 @@ avviso di versione nuova). Manca:
 
 - **Backup automatico su Drive.** Lo script dei report salva ogni settimana una copia completa e tiene le ultime. Oggi il
   backup è solo manuale e non contiene le regole dell'import.
-- **Riepilogo dell'anno.** Come quello del mese, a gennaio: totale, categorie, spesa più alta, mese più caro.
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
 - **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
 - **Ottimizzazione a tappe** (fatte: storico sul telefono e salvataggi rifiutati; prove nel browser e librerie):

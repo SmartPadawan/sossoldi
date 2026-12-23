@@ -50,6 +50,25 @@ test('una scorciatoia salva la spesa con un tocco', async ({ house, phone }) => 
   await expect.poll(async () => (await house.expense('Caffè'))?.amountCents).toBe(120)
 })
 
+test('le sottocategorie si riordinano trascinandole', async ({ house, phone }) => {
+  const anna = await phone(house.anna)
+  const order = async () => {
+    const subs = (await house.list('categories')).filter((c) => c.parentId === 'casa')
+    return subs.sort((a, b) => Number(a.order) - Number(b.order)).map((c) => c.name as string)
+  }
+  const [first, second, third] = await order()
+  await anna.goto('/altro/categorie')
+  const handle = (name: string) => anna.page.getByRole('button', { name: `Trascina per spostare ${name}`, exact: true })
+  const from = (await handle(first).boundingBox())!
+  const to = (await handle(third).boundingBox())!
+  const x = from.x + from.width / 2
+  await anna.page.mouse.move(x, from.y + from.height / 2)
+  await anna.page.mouse.down()
+  await anna.page.mouse.move(x, to.y + to.height * 0.6, { steps: 25 })
+  await anna.page.mouse.up()
+  await expect.poll(async () => (await order()).slice(0, 3)).toEqual([second, third, first])
+})
+
 test('il budget di una categoria si vede in Home', async ({ house, phone }) => {
   const anna = await phone(house.anna)
   await anna.goto('/altro/categorie')

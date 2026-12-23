@@ -66,6 +66,10 @@ Icone delle categorie: l'elenco (gruppi, nomi italiani, parole per ricerca e sug
 `src/categories/iconMeta.ts`; dopo averlo cambiato `npm run build:icons` rigenera `src/categories/iconCatalog.ts`
 (da committare).
 
+**Librerie tenute ferme**: `rolldown` (esatta: una versione nuova cambia solo i commenti di `Codice.js`, e farebbe
+ricopiare lo script a tutti per niente; aggiornarla insieme a una modifica vera dello script) e `firebase-tools` 15 (la
+16 vuole Java 25 per gli emulatori e non porta altro). `playwright-core` segue `@playwright/test` (`overrides`).
+
 `npm run test:rules` usa gli emulatori Firebase (Java 21+). Per provare l'app: `npm run emulators` +
 `npm run dev:emu` (in modalità emulatore `window.__emulatorSignIn(email, nome)` fa l'accesso senza popup).
 

@@ -8,6 +8,22 @@ Specifiche complete in [`PROMPT_SOSSOLDI.md`](PROMPT_SOSSOLDI.md), configurazion
 Fatti la tua copia, con i dati nel tuo account Google: **[guida passo passo](SETUP.md)**. Si fa tutto dal browser, senza
 saper programmare. È gratis, e se rinunci alle foto degli scontrini non serve nemmeno una carta di pagamento.
 
+### Fatti guidare da un'AI
+
+Se usi un assistente come Claude, ChatGPT o Gemini, incolla questo messaggio: ti accompagna un passo alla volta.
+
+```
+Aiutami a installare So'ssoldi per casa mia. Leggi prima le istruzioni per le AI:
+https://github.com/SmartPadawan/sossoldi/blob/main/AGENTS.md
+e la guida:
+https://github.com/SmartPadawan/sossoldi/blob/main/SETUP.md
+Se non riesci ad aprirle dimmelo, non andare a memoria.
+```
+
+⚠️ Non incollare mai in chat la **chiave** del passo 9: va solo nella pagina dei secret di GitHub.
+
+> **Se sei un'AI**: leggi [`AGENTS.md`](AGENTS.md) prima di rispondere.
+
 Il repository non contiene i dati di nessuno: ogni copia ha le proprie impostazioni e il proprio database.
 
 ## Stack

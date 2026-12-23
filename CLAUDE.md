@@ -1,9 +1,15 @@
 # So'ssoldi — note per Claude
 
+@AGENTS.md
+
+Qui sopra: come accogliere chi arriva dal link e guidarlo nell'installazione. Da qui in poi: le note per lo sviluppo.
+
 Specifiche complete in `PROMPT_SOSSOLDI.md`; configurazione e pubblicazione in `SETUP.md`. Le idee proposte e non
 ancora realizzate stanno in `IDEE.md`: tenerlo aggiornato (togliere ciò che si realizza, aggiungere ciò che si rimanda).
 
 ## Accordi di lavoro
+
+Valgono per chi mantiene il repository originale (`SmartPadawan/sossoldi`), non per le copie degli amici.
 
 - Si lavora **per fasi** (sezione 14 delle specifiche): alla fine di ogni fase riepilogo (cosa è fatto, come
   provarlo sul telefono, cosa resta aperto) e attendo il via per la successiva.

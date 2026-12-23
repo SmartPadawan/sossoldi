@@ -1,0 +1,127 @@
+.add {
+  display: grid;
+  border: 0;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 16px rgba(34, 46, 80, 0.22);
+  transition: transform var(--dur-fast) var(--ease-out);
+  /* The finger drags from here into the fan: no scrolling, no selection. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.add:active {
+  transform: scale(0.94);
+}
+
+:root[data-theme='dark'] .add {
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+/* The "+" drawn again above the scrim (the nav bar sits below it): release here for an empty expense. */
+.hub {
+  position: absolute;
+  z-index: 61;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 16px rgba(8, 11, 22, 0.3);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.fan {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  /* Nearly opaque, in the theme's own background: the page must not show through the icons. */
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  animation: fade-in var(--dur-med) var(--ease-out) both;
+}
+
+.label {
+  position: absolute;
+  right: var(--gutter);
+  left: var(--gutter);
+  max-width: calc(var(--app-max-width) - 2 * var(--gutter));
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: 700;
+  text-align: center;
+}
+
+.slice {
+  position: absolute;
+  z-index: 61;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(34, 46, 80, 0.18);
+  color: var(--text);
+  animation: pop-in var(--dur-med) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 25ms);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.sub {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+}
+
+.eventSlice {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Under the finger (and the category whose subcategories are open). */
+.on {
+  box-shadow:
+    0 0 0 3px var(--primary),
+    0 8px 20px rgba(8, 11, 22, 0.35);
+  transform: scale(1.18);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slice,
+  .scrim {
+    animation: none;
+  }
+}

@@ -1,0 +1,58 @@
+.months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.month:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+  font-weight: 700;
+}
+
+.month:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.month input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.select {
+  max-width: 120px;
+  appearance: auto;
+}
+
+.preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  font-size: var(--fs-15);
+}
+
+.pausedNote {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.pauseButton {
+  align-self: flex-start;
+}

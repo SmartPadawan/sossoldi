@@ -1,0 +1,53 @@
+# So'ssoldi — note per Claude
+
+Specifiche complete in `PROMPT_SOSSOLDI.md`; configurazione e pubblicazione in `SETUP.md`. Le idee proposte e non
+ancora realizzate stanno in `IDEE.md`: tenerlo aggiornato (togliere ciò che si realizza, aggiungere ciò che si rimanda).
+
+## Accordi di lavoro
+
+- Si lavora **per fasi** (sezione 14 delle specifiche): alla fine di ogni fase riepilogo (cosa è fatto, come
+  provarlo sul telefono, cosa resta aperto) e attendo il via per la successiva.
+- **Alla fine di ogni fase (o modifica richiesta) apro sempre la pull request verso `main`**, senza chiedere.
+  Il merge lo fa l'utente; il merge su `main` pubblica su Firebase tramite GitHub Actions.
+- L'utente lavora solo dal browser (GitHub web, console Firebase/Google Cloud): niente istruzioni da terminale
+  locale per lui.
+- Testi dell'interfaccia in italiano, tutti in `src/copy/it.ts` (quelli dei report Google Fogli in `src/copy/reports.ts`);
+  codice e commenti in inglese.
+- Obiettivo di costo zero: segnalare prima qualsiasi scelta che possa generare costi.
+
+## Controlli prima di ogni push
+
+```bash
+npm run lint && npm run typecheck && npm run check:apps-script && npm test && npm run test:rules && npm run build
+```
+
+Apps Script (`apps-script/`): `apps-script/dist/Codice.js` è generato da `apps-script/src` (+ `src/recurring/schedule.ts`
+e `src/copy/reports.ts`) con `npm run build:apps-script` e va committato. Quando cambia, nel riepilogo dire all'utente
+di ricopiarlo nell'editor di Apps Script (SETUP.md §19.6).
+
+**Il repository è pubblico**: niente nomi, luoghi, banche o importi veri della famiglia in codice, test, documenti,
+commit e pull request; mai righe copiate da estratti conto veri.
+
+**Niente dati di un'installazione nel repository** (email, case, progetto Firebase): gli amici ne faranno una copia e
+devono poter ricevere gli aggiornamenti senza conflitti. Vengono dai secret `EMAIL_AUTORIZZATE` e
+`FIREBASE_SERVICE_ACCOUNT` alla pubblicazione (`scripts/prepare-deploy.ts`, `scripts/instance.ts`); nelle regole, in
+`.env` e nei test ci sono solo account inventati `@example.com`. Lo script dei report legge il progetto dalla proprietà
+`PROGETTO_FIREBASE` e le case da Firestore. La festa del patrono è la variabile facoltativa `FESTA_LOCALE`.
+
+Formattazione: `.prettierrc.json` (apici singoli, niente punto e virgola, 120 colonne). Molti file vecchi non
+sono formattati: passare prettier solo sui file nuovi, non su quelli toccati di poco.
+
+Icone delle categorie: l'elenco (gruppi, nomi italiani, parole per ricerca e suggerimenti) è in
+`src/categories/iconMeta.ts`; dopo averlo cambiato `npm run build:icons` rigenera `src/categories/iconCatalog.ts`
+(da committare).
+
+`npm run test:rules` usa gli emulatori Firebase (Java 21+). Per provare l'app: `npm run emulators` +
+`npm run dev:emu` (in modalità emulatore `window.__emulatorSignIn(email, nome)` fa l'accesso senza popup).
+
+## Skill di terze parti
+
+`.claude/skills/impeccable/` (e `.claude/agents/impeccable-*.md`): skill di design
+[pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache 2.0, copiata senza modifiche (fonte e commit in
+`SOURCE.txt`). Si richiama con `/impeccable` (es. `/impeccable critique src/screens/HomeScreen.tsx`). Gli hook del loro
+`settings.json` non sono installati di proposito; per aggiornarla si ricopia la cartella dal loro repository.
+

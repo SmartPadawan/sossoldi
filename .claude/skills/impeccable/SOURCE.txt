@@ -1,0 +1,2 @@
+Source: https://github.com/pbakaus/impeccable (commit 9d715cc4f5564a990ca8345abfdd5df6dc9b41c8, Claude Code variant: .claude/skills/impeccable and .claude/agents/impeccable-*.md)
+License: Apache 2.0 (see LICENSE). Copied unmodified. The hooks from the upstream .claude/settings.json were deliberately NOT installed.

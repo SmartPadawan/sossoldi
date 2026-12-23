@@ -1,0 +1,12 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cat);
+  background: color-mix(in srgb, var(--cat) var(--avatar-shade), #000);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}

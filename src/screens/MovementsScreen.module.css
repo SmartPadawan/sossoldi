@@ -1,0 +1,144 @@
+.toolbar {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.search:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 0;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-15);
+}
+
+.search input:focus {
+  outline: none;
+}
+
+.filtersButton {
+  position: relative;
+  width: var(--tap-min);
+  padding: 0;
+}
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.activeFilters {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.linkButton {
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+}
+
+.dayHeader {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) var(--space-2);
+  background: var(--bg);
+}
+
+.dayTitle {
+  font-family: var(--font-body);
+  font-size: var(--fs-15);
+  font-weight: 700;
+}
+
+.dayTitle::first-letter {
+  text-transform: uppercase;
+}
+
+.dayTotal {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer {
+  min-height: 1px;
+}
+
+.note {
+  padding: var(--space-4) 0;
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  text-align: center;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.suggestionChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.searchHint {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+/* Room for the selection bar, so the last rows can scroll above it. */
+.selecting {
+  padding-bottom: 200px;
+}

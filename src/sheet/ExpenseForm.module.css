@@ -1,0 +1,269 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.field,
+.fieldset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hint {
+  font-weight: 500;
+  text-transform: none;
+}
+
+.amountRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+
+.amountRow:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 0;
+}
+
+.amount {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.amount:focus {
+  outline: none;
+}
+
+.amount::placeholder {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.currency {
+  color: var(--text-muted);
+  font-size: var(--fs-32);
+  font-weight: 600;
+}
+
+.error {
+  min-height: 1.2em;
+  color: var(--danger);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.error:empty {
+  min-height: 0;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  font-size: var(--fs-17);
+}
+
+.input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  list-style: none;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  text-align: left;
+}
+
+.suggestion:active {
+  background: var(--surface);
+}
+
+.suggestionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.suggestionText span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.more {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+
+.gridItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 96px;
+  padding: var(--space-3) var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.gridItem:active {
+  transform: scale(var(--press-scale));
+}
+
+.gridItemSelected {
+  border-color: var(--primary);
+  background: var(--soft);
+  font-weight: 700;
+}
+
+.dateChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+.dateChip:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dateChipSelected {
+  border-color: var(--primary);
+  background: var(--soft);
+  font-weight: 700;
+}
+
+/* Invisible native date input covering the chip: opens the system picker. */
+.dateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dateInput::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.editFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.audit {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.delete {
+  align-self: flex-start;
+  color: var(--danger);
+}
+
+.confirmHint {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+.warrantyDate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.warrantyDate .input {
+  flex: 1;
+}

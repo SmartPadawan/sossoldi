@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// So'ssoldi — Cloud Storage security rules.
+//
+// Receipts live at households/{householdId}/receipts/{expenseId}/{fileName},
+// photos of car documents at households/{householdId}/cars/{carId}/{fileName}.
+// An allowlisted Google account reads and writes only its own house's.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ========================================================================
+    // ALLOWLIST — invented accounts, the same as firestore.rules. The real
+    // ones (secret EMAIL_AUTORIZZATE) replace them when publishing.
+    // ========================================================================
+    function householdOfEmail() {
+      return {
+        'anna@example.com': 'casa',
+        'marco@example.com': 'casa',
+        'mina@example.com': 'amici'
+      };
+    }
+
+    function isMember(householdId) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in householdOfEmail()
+        && householdOfEmail()[request.auth.token.email] == householdId;
+    }
+
+    // Compressed photos only: max 2 MB, JPEG / PNG / WebP.
+    function isValidPhoto(fileName) {
+      return request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && fileName.matches('[A-Za-z0-9_-]{1,64}[.](jpg|jpeg|png|webp)');
+    }
+
+    match /households/{householdId}/cars/{carId}/{fileName} {
+      allow read: if isMember(householdId);
+      allow create, update: if isMember(householdId) && isValidPhoto(fileName);
+      allow delete: if isMember(householdId);
+    }
+
+    match /households/{householdId}/receipts/{expenseId}/{fileName} {
+      allow read: if isMember(householdId);
+      allow create, update: if isMember(householdId) && isValidPhoto(fileName);
+      allow delete: if isMember(householdId);
+    }
+  }
+}

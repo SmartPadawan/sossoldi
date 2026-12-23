@@ -1,0 +1,20 @@
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.hint:empty {
+  display: none;
+}
+
+/* The field that follows from the other one and the amount. */
+.derived:not(:focus) {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}

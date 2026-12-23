@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" width="320" height="96" role="img" aria-label="So'ssoldi">
+  <!-- PLACEHOLDER: replace with the final horizontal logo (text converted to paths). -->
+  <style>
+    .word { fill: #222E50; }
+    @media (prefers-color-scheme: dark) { .word { fill: #EEF3EF; } }
+  </style>
+  <g transform="translate(48 48)">
+    <circle r="40" fill="#E9D985" stroke="#C9B24F" stroke-width="6"/>
+    <circle r="29" fill="none" stroke="#D8C467" stroke-width="3"/>
+    <ellipse cx="-12" cy="-7" rx="4.8" ry="6.2" fill="#222E50"/>
+    <ellipse cx="12" cy="-7" rx="4.8" ry="6.2" fill="#222E50"/>
+    <path d="M-13 8 q13 13 26 0" fill="none" stroke="#222E50" stroke-width="4.6" stroke-linecap="round"/>
+    <ellipse cx="-20" cy="5" rx="5.4" ry="3.4" fill="#F2A07B" opacity=".7"/>
+    <ellipse cx="20" cy="5" rx="5.4" ry="3.4" fill="#F2A07B" opacity=".7"/>
+  </g>
+  <text class="word" x="104" y="62" font-family="Rubik, 'Segoe UI', Roboto, sans-serif" font-size="42" font-weight="700">So'ssoldi</text>
+</svg>

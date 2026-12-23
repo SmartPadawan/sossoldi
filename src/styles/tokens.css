@@ -1,0 +1,190 @@
+/*
+ * So'ssoldi design tokens.
+ * Edit values here by hand: every component reads these custom properties.
+ * Light theme is the default; the dark one applies with data-theme="dark" on
+ * <html>, set before the first paint (index.html) from Altro › Extra › Tema:
+ * light, dark or like the phone (src/theme/theme.ts).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Base palette (reference only, use the semantic tokens below) ---- */
+  --palette-space-indigo: #222e50;
+  --palette-cerulean: #007991;
+  --palette-seagrass: #439a86;
+  --palette-celadon: #bcd8c1;
+  --palette-light-gold: #e9d985;
+
+  /* ---- Semantic colors: light ---- */
+  --bg: #fbfbf7;
+  --surface: #ffffff;
+  --surface-2: #f1f6f2;
+  --text: #222e50;
+  --text-muted: #5a6480;
+  --primary: #007991;
+  --on-primary: #ffffff;
+  --primary-pressed: #006577;
+  --accent: #e9d985;
+  --on-accent: #222e50;
+  /* Text/icons for success: Seagrass itself is only for fills and charts. */
+  --success: #2f7a69;
+  --soft: #bcd8c1;
+  /* Warning is a background: always pair it with --on-accent text. */
+  --warning: #e9d985;
+  --danger: #b54630;
+  --border: rgba(34, 46, 80, 0.12);
+  --scrim: rgba(22, 29, 51, 0.45);
+
+  /*
+   * Meters (budget bars): a neutral track, every fill >= 3:1 against it.
+   * Fills use state colors only, never the category color, so a red category
+   * never reads as "over budget". --warning-strong is the fill-safe gold.
+   */
+  --track: #e1e5ec;
+  --warning-strong: #8f7c12;
+
+  /* Member avatars darken their color so the white initial stays >= 4.5:1. */
+  --avatar-shade: 80%;
+
+  /* ---- Category colors (light) ----
+   * Each one has >= 3:1 contrast with --surface and --surface-2 in its theme
+   * (tests/unit/palette.test.ts checks it). Keys are stored on categories.
+   */
+  --cat-cerulean: #007991;
+  --cat-seagrass: #3b8c79;
+  --cat-gold: #8f7c12;
+  --cat-celadon: #4e8a56;
+  --cat-indigo: #222e50;
+  --cat-peach: #c4611f;
+  --cat-lavender: #7f68d4;
+  --cat-pink: #cc4d78;
+  --cat-sky: #2f7fc4;
+  --cat-sand: #8f7440;
+  --cat-sage: #6f7f2e;
+  --cat-coral: #d0442f;
+
+  /*
+   * Chart palette for subcategories (Analisi): a colorblind-safe order,
+   * validated for adjacent pairs on --surface in both themes. Keep the order.
+   * The legend below every chart names each color, so the lighter slots
+   * (under 3:1 on white) are always readable another way.
+   */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --chart-7: #4a3aa7;
+  --chart-8: #e34948;
+  /* "Altre" (folded small slices) and chart grid lines. */
+  --chart-other: #9a9d9f;
+  --chart-grid: rgba(34, 46, 80, 0.1);
+
+  /* ---- Typography ---- */
+  --font-display: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Karla', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-32: 2rem;
+  --fs-24: 1.5rem;
+  --fs-20: 1.25rem;
+  --fs-17: 1.0625rem;
+  --fs-15: 0.9375rem;
+  --fs-13: 0.8125rem;
+  --lh-tight: 1.2;
+  --lh-body: 1.45;
+
+  /* ---- Spacing (4 px grid) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --gutter: 20px;
+  --app-max-width: 520px;
+  --tap-min: 48px;
+  --nav-height: 72px;
+
+  /* ---- Radii ---- */
+  --radius-field: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-card: 0 6px 16px rgba(34, 46, 80, 0.12);
+  --shadow-nav: 0 -2px 16px rgba(34, 46, 80, 0.08);
+
+  /* ---- Motion ---- */
+  --press-scale: 0.97;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --dur-slow: 420ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #161d33;
+  --surface: #1e2842;
+  --surface-2: #26324f;
+  --text: #eef3ef;
+  --text-muted: #a9b4cc;
+  --primary: #5fb8c9;
+  --on-primary: #161d33;
+  --primary-pressed: #7cc8d6;
+  --accent: #e9d985;
+  --on-accent: #222e50;
+  --success: #7cc3ae;
+  --soft: #2e4a45;
+  --warning: #e9d985;
+  --danger: #e7866f;
+  --border: rgba(238, 243, 239, 0.1);
+  --scrim: rgba(8, 11, 22, 0.6);
+  --track: #34405e;
+  --warning-strong: #e9d985;
+  /* Dark theme: light avatar colors already carry the dark initial. */
+  --avatar-shade: 100%;
+
+  /* Category colors (dark): lighter variants. */
+  --cat-cerulean: #5fb8c9;
+  --cat-seagrass: #56b39b;
+  --cat-gold: #e9d985;
+  --cat-celadon: #bcd8c1;
+  --cat-indigo: #9aa6cf;
+  --cat-peach: #f2a07b;
+  --cat-lavender: #a796e4;
+  --cat-pink: #e88fa6;
+  --cat-sky: #7fb7e6;
+  --cat-sand: #c9b27c;
+  --cat-sage: #b5c27a;
+  --cat-coral: #ee8a72;
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #008300;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+  --chart-other: #6d7690;
+  --chart-grid: rgba(238, 243, 239, 0.1);
+
+  /* Dark theme: lighter surfaces instead of shadows. */
+  --shadow-card: none;
+  --shadow-nav: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

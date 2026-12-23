@@ -1,0 +1,102 @@
+/* The amount drops under the title when both no longer fit (large text). */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
+  /* Long press opens the menu: no text selection or system callout. */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.row:active {
+  background: var(--surface-2);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 7em;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title,
+.path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.path {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  gap: 2px;
+}
+
+.amount {
+  font-size: var(--fs-17);
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+}
+
+/* Much more than usual for its title (a typo?): a hint, not an alarm. */
+.unusual {
+  color: var(--warning-strong);
+}
+
+/* Added by the other person since this phone's last visit. */
+.fresh {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--primary);
+  vertical-align: middle;
+}
+
+.selected,
+.selected:active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.check {
+  flex: none;
+  color: var(--primary);
+}
+
+.uncheck {
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* Categories "fuori dai totali": listed, not counted. */
+.outAmount {
+  color: var(--text-muted);
+}

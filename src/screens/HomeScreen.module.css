@@ -1,0 +1,118 @@
+.greeting {
+  font-size: var(--fs-24);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  container-type: inline-size;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+/* Capped by the card width so large system text never pushes it out of the card. */
+.total {
+  font-size: 2.5rem;
+  font-size: min(2.5rem, 14cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* A plain line, not a pill: it often wraps and it only informs. */
+.change {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+.incoming {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.outOfTotals {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+/* Who spent what this month: one entry per person, wrapping when needed. */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.personAmount {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  font-size: var(--fs-20);
+}
+
+.seeAll {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "3 nuove da Marco dall'ultima volta", above the latest expenses. */
+.freshLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.freshDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+}

@@ -1,0 +1,16 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--gutter) 0;
+  padding-top: calc(var(--space-6) + env(safe-area-inset-top));
+}
+
+.title {
+  font-size: var(--fs-32);
+}
+
+/* Focused by code on navigation, never by the user: no ring. */
+.screen:focus {
+  outline: none;
+}

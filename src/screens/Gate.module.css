@@ -1,0 +1,75 @@
+/* Full-screen layout shared by splash, login and "not allowed". */
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 100dvh;
+  padding: calc(var(--space-10) + env(safe-area-inset-top)) var(--gutter)
+    calc(var(--space-10) + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.logo {
+  width: 240px;
+  max-width: 70vw;
+  height: auto;
+}
+
+.mark {
+  width: 112px;
+  height: 112px;
+}
+
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  font-size: var(--fs-24);
+}
+
+.line {
+  color: var(--text-muted);
+  font-size: var(--fs-17);
+}
+
+.small {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  color: var(--danger);
+  font-size: var(--fs-15);
+  font-weight: 500;
+  text-align: left;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}

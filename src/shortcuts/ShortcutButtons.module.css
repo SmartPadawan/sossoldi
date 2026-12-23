@@ -1,0 +1,70 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The square: padding from the width, so the content can still make it taller. */
+.item {
+  display: grid;
+}
+
+.item::before {
+  grid-area: 1 / 1;
+  padding-bottom: 100%;
+  content: '';
+}
+
+.item > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  /* Fills its square; taller (the whole row) when large system text needs it. */
+  height: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-align: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.button:active {
+  transform: scale(var(--press-scale));
+}
+
+.button > * {
+  flex: none;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: var(--space-1);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.amount {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+}

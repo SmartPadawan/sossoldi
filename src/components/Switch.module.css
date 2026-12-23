@@ -1,0 +1,72 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--tap-min);
+  cursor: pointer;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+/* The real checkbox stays in the page for keyboard and screen readers. */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  /* Muted, not pale: the thumb and the off state stay >= 3:1 in both themes. */
+  background: var(--text-muted);
+  transition: background-color var(--dur-med) var(--ease-out);
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(34, 46, 80, 0.3);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+
+.input:checked + .track {
+  background: var(--primary);
+}
+
+.input:checked + .track .thumb {
+  transform: translateX(20px);
+}
+
+.input:focus-visible + .track {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

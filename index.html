@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>So'ssoldi</title>
+    <meta name="description" content="Le spese di casa, sotto controllo (più o meno)." />
+    <meta name="theme-color" content="#FBFBF7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161D33" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Theme before the first paint (Altro › Extra › Tema). Same key and logic
+      // as src/theme/theme.ts, which takes over once the app is running.
+      ;(function () {
+        var choice = null
+        try { choice = localStorage.getItem('sossoldi:theme') } catch (e) {}
+        var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      })()
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking: text shows in the system font until Rubik/Karla arrive. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Rubik:wght@600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <!-- Boot screen, drawn before any JavaScript: same look as SplashScreen. -->
+    <style>
+      html { background: #fbfbf7; }
+      :root[data-theme='dark'] { background: #161d33; }
+      .boot { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; background: #fbfbf7; }
+      .boot img { width: 240px; max-width: 70vw; height: auto; }
+      :root[data-theme='dark'] .boot { background: #161d33; }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Android shortcut "Nuova spesa": ask for the number pad as early as
+      // possible. The expense sheet moves the focus to the amount field and
+      // removes this input; a keyboard already open stays open.
+      if (location.pathname === '/nuova') {
+        var input = document.createElement('input')
+        input.id = 'launch-focus'
+        input.inputMode = 'decimal'
+        input.autofocus = true
+        input.tabIndex = -1
+        input.setAttribute('aria-hidden', 'true')
+        input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0'
+        document.body.appendChild(input)
+        input.focus()
+      }
+    </script>
+    <div id="root"><div class="boot"><img src="/brand/logo.svg" alt="So'ssoldi" width="240" height="72" fetchpriority="high" /></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

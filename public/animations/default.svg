@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" data-duration="2000" role="img" aria-label="Spesa registrata">
+  <!--
+    So'ssoldi — animazione di default "spesa registrata"
+    Il portafoglio si apre, la moneta saluta con un occhiolino e vola via,
+    al suo posto compare la spunta di conferma.
+    Durata totale: 2000 ms, riproduzione singola.
+    Gli stili di base descrivono lo stato FINALE: con "riduci animazioni"
+    attivo si vede direttamente la spunta, senza movimento.
+  -->
+  <style>
+    .ss-def * { transform-box: fill-box; transform-origin: center; }
+    .ss-def .anim { animation-duration: 2000ms; animation-fill-mode: both; animation-iteration-count: 1; }
+
+    /* stati finali */
+    .ss-def .bg      { opacity: .55; }
+    .ss-def .coin    { opacity: 0; }
+    .ss-def .flap    { transform-origin: 0% 100%; }
+    .ss-def .badge   { transform: scale(1); }
+    .ss-def .check   { stroke-dasharray: 64; stroke-dashoffset: 0; }
+    .ss-def .speed   { opacity: 0; }
+    .ss-def .spark   { opacity: 0; }
+
+    .ss-def .bg     { animation-name: ss-def-bg;     animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+    .ss-def .wallet { animation-name: ss-def-wallet; animation-timing-function: ease-in-out; transform-origin: 50% 100%; }
+    .ss-def .flap   { animation-name: ss-def-flap;   animation-timing-function: ease-in-out; }
+    .ss-def .coin   { animation-name: ss-def-coin;   animation-timing-function: ease-in-out; }
+    .ss-def .spin   { animation-name: ss-def-spin;   animation-timing-function: linear; }
+    .ss-def .wink   { animation-name: ss-def-wink; }
+    .ss-def .speed  { animation-name: ss-def-speed; }
+    .ss-def .badge  { animation-name: ss-def-badge;  animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+    .ss-def .check  { animation-name: ss-def-check;  animation-timing-function: ease-out; }
+    .ss-def .spark  { animation-name: ss-def-spark;  animation-timing-function: ease-out; }
+    .ss-def .spark.s2 { animation-name: ss-def-spark2; }
+    .ss-def .spark.s3 { animation-name: ss-def-spark3; }
+
+    @keyframes ss-def-bg {
+      0%   { transform: scale(0); opacity: 0; }
+      14%  { transform: scale(1); opacity: .55; }
+      100% { transform: scale(1); opacity: .55; }
+    }
+    @keyframes ss-def-wallet {
+      0%   { transform: translateY(40px) scale(.6); opacity: 0; }
+      14%  { transform: translateY(0) scale(1.06, .94); opacity: 1; }
+      20%  { transform: scale(.97, 1.03); }
+      26%  { transform: scale(1); }
+      56%  { transform: scale(1); }
+      60%  { transform: scale(1.06, .92); }
+      66%  { transform: scale(.98, 1.02); }
+      72%  { transform: scale(1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes ss-def-flap {
+      0%, 16%  { transform: rotate(0deg); }
+      26%      { transform: rotate(-38deg); }
+      58%      { transform: rotate(-38deg); }
+      68%      { transform: rotate(4deg); }
+      74%,100% { transform: rotate(0deg); }
+    }
+    @keyframes ss-def-coin {
+      0%, 18% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+      32%     { transform: translate(0, -82px) scale(1) rotate(-6deg); opacity: 1; }
+      38%     { transform: translate(0, -70px) scale(1.04, .96) rotate(0); }
+      44%     { transform: translate(0, -80px) scale(1) rotate(4deg); }
+      52%     { transform: translate(0, -80px) scale(1) rotate(-4deg); opacity: 1; }
+      56%     { transform: translate(-6px, -74px) scale(.96) rotate(0); opacity: 1; }
+      72%     { transform: translate(110px, -150px) scale(.35) rotate(20deg); opacity: 0; }
+      100%    { transform: translate(110px, -150px) scale(.35); opacity: 0; }
+    }
+    @keyframes ss-def-spin {
+      0%, 56% { transform: scaleX(1); }
+      62%     { transform: scaleX(-1); }
+      68%     { transform: scaleX(1); }
+      72%,100%{ transform: scaleX(-1); }
+    }
+    @keyframes ss-def-wink {
+      0%, 42% { transform: scaleY(1); }
+      45%     { transform: scaleY(.1); }
+      49%     { transform: scaleY(1); }
+      100%    { transform: scaleY(1); }
+    }
+    @keyframes ss-def-speed {
+      0%, 56% { opacity: 0; transform: translate(0, 0); }
+      62%     { opacity: 1; }
+      74%     { opacity: 0; transform: translate(26px, -34px); }
+      100%    { opacity: 0; }
+    }
+    @keyframes ss-def-badge {
+      0%, 66% { transform: scale(0); }
+      80%     { transform: scale(1.12); }
+      88%     { transform: scale(.96); }
+      94%,100%{ transform: scale(1); }
+    }
+    @keyframes ss-def-check {
+      0%, 74% { stroke-dashoffset: 64; }
+      90%,100%{ stroke-dashoffset: 0; }
+    }
+    @keyframes ss-def-spark {
+      0%, 80% { opacity: 0; transform: scale(0) rotate(0); }
+      88%     { opacity: 1; transform: scale(1.2) rotate(45deg); }
+      100%    { opacity: 0; transform: scale(.6) rotate(90deg); }
+    }
+    @keyframes ss-def-spark2 {
+      0%, 84% { opacity: 0; transform: scale(0) rotate(0); }
+      92%     { opacity: 1; transform: scale(1.1) rotate(-45deg); }
+      100%    { opacity: 0; transform: scale(.5) rotate(-90deg); }
+    }
+    @keyframes ss-def-spark3 {
+      0%, 86% { opacity: 0; transform: scale(0); }
+      94%     { opacity: 1; transform: scale(1); }
+      100%    { opacity: 0; transform: scale(.5); }
+    }
+
+    @keyframes ss-def-bg-dark {
+      0%   { transform: scale(0); opacity: 0; }
+      14%  { transform: scale(1); opacity: .92; }
+      100% { transform: scale(1); opacity: .92; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .ss-def .bg { opacity: .92; animation-name: ss-def-bg-dark; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ss-def * { animation: none !important; }
+    }
+  </style>
+
+  <g class="ss-def">
+    <!-- sfondo -->
+    <circle class="bg anim" cx="120" cy="122" r="104" fill="#BCD8C1"/>
+
+    <!-- scintille -->
+    <path class="spark anim" d="M58 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#E9D985"/>
+    <path class="spark s2 anim" d="M182 58 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#007991"/>
+    <circle class="spark s3 anim" cx="176" cy="112" r="5" fill="#439A86"/>
+
+    <!-- linee di velocità -->
+    <g class="speed anim" stroke="#007991" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M118 96 l-18 8"/>
+      <path d="M130 108 l-22 10"/>
+      <path d="M142 118 l-14 6"/>
+    </g>
+
+    <g class="wallet anim">
+      <!-- interno del portafoglio -->
+      <rect x="66" y="118" width="108" height="40" rx="12" fill="#007991"/>
+
+      <!-- moneta (dietro al fronte del portafoglio) -->
+      <g transform="translate(120 150)">
+        <g class="coin anim">
+          <g class="spin anim">
+            <circle r="30" fill="#E9D985" stroke="#C9B24F" stroke-width="5"/>
+            <circle r="21" fill="none" stroke="#D8C467" stroke-width="2.5"/>
+            <ellipse cx="-9" cy="-5" rx="3.6" ry="4.6" fill="#222E50"/>
+            <ellipse class="wink anim" cx="9" cy="-5" rx="3.6" ry="4.6" fill="#222E50"/>
+            <path d="M-10 6 q10 10 20 0" fill="none" stroke="#222E50" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-15" cy="4" rx="4" ry="2.6" fill="#F2A07B" opacity=".7"/>
+            <ellipse cx="15" cy="4" rx="4" ry="2.6" fill="#F2A07B" opacity=".7"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- fronte del portafoglio -->
+      <rect x="62" y="132" width="116" height="64" rx="16" fill="#222E50"/>
+      <path d="M74 146 h56" stroke="#3A4670" stroke-width="4" stroke-linecap="round"/>
+      <!-- linguetta con bottone -->
+      <g class="flap anim">
+        <rect x="146" y="150" width="40" height="28" rx="12" fill="#439A86"/>
+        <circle cx="173" cy="164" r="5.5" fill="#E9D985"/>
+      </g>
+    </g>
+
+    <!-- spunta di conferma -->
+    <g class="badge anim">
+      <circle cx="120" cy="74" r="32" fill="#2F7A69"/>
+      <path class="check anim" d="M105 75 l10 10 20 -21" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

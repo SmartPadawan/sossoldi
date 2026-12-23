@@ -1,0 +1,50 @@
+name: Prepare the deploy
+description: Checks the key, applies this installation's settings (scripts/prepare-deploy.ts) and builds the app.
+
+inputs:
+  service-account:
+    description: JSON key of the service account (secret FIREBASE_SERVICE_ACCOUNT)
+    required: true
+  emails:
+    description: Who may enter, house by house (secret EMAIL_AUTORIZZATE)
+    required: true
+  closing-houses:
+    description: Houses left without accounts on purpose (variable CASE_DA_CHIUDERE)
+    default: ''
+  local-day:
+    description: The local patron's day and its jokes (variable FESTA_LOCALE)
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - name: Check the key
+      shell: bash
+      env:
+        SERVICE_ACCOUNT: ${{ inputs.service-account }}
+      run: |
+        if [ -z "$SERVICE_ACCOUNT" ]; then
+          echo "::error::Manca il secret FIREBASE_SERVICE_ACCOUNT (vedi SETUP.md, passo 9)."
+          exit 1
+        fi
+        export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+        printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+        chmod 600 "$GOOGLE_APPLICATION_CREDENTIALS"
+        node scripts/check-deploy-key.mjs
+        echo "GOOGLE_APPLICATION_CREDENTIALS=$GOOGLE_APPLICATION_CREDENTIALS" >> "$GITHUB_ENV"
+    - name: Apply the settings
+      shell: bash
+      env:
+        EMAIL_AUTORIZZATE: ${{ inputs.emails }}
+        CASE_DA_CHIUDERE: ${{ inputs.closing-houses }}
+        FESTA_LOCALE: ${{ inputs.local-day }}
+      run: node scripts/prepare-deploy.ts
+    - name: Build
+      shell: bash
+      run: npm run build

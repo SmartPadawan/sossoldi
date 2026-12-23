@@ -1,0 +1,68 @@
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.income {
+  font-size: var(--fs-32);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Put aside and spent, side by side. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.figure {
+  font-size: var(--fs-24);
+  font-weight: 800;
+}
+
+.positive {
+  color: var(--success);
+}
+
+.negative {
+  color: var(--danger);
+}
+
+.formula {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+/* The year-end balances to write down now. */
+.due {
+  border: 2px solid var(--accent);
+}
+
+.dueButton {
+  align-self: flex-start;
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.rowButton {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.rowTotal {
+  font-weight: 800;
+}

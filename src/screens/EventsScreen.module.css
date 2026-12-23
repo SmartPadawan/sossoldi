@@ -1,0 +1,180 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: var(--tap-min);
+  margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-1));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.title {
+  font-size: var(--fs-32);
+  overflow-wrap: break-word;
+}
+
+.intro {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.eventRow:active {
+  transform: scale(var(--press-scale));
+}
+
+.eventText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.eventTotal {
+  flex: none;
+  font-size: var(--fs-17);
+  font-weight: 700;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  container-type: inline-size;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+.total {
+  font-size: 2.5rem;
+  font-size: min(2.5rem, 14cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-15);
+}
+
+.categoryName {
+  flex: 1;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.delete {
+  color: var(--danger);
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-20);
+}
+
+.expenses {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.closedTag {
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* "Archivio (3)" under the events list. */
+.archiveLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: none;
+}

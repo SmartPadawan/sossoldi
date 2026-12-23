@@ -1,0 +1,110 @@
+# Checks every push; deploys to Firebase when main changes. On the other
+# branches it prepares and builds the same thing without publishing, so a
+# wrong setting shows up before the merge.
+#
+# Needs two repository secrets (see SETUP.md):
+#   FIREBASE_SERVICE_ACCOUNT  JSON key of the "github-deploy" service account;
+#                             the Firebase project is the key's
+#   EMAIL_AUTORIZZATE         who may enter, house by house
+
+name: Verifica e pubblica
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Controlli e test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # The Firestore and Storage emulators run on Java.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      # apps-script/dist/Codice.js is what gets pasted into Apps Script: it
+      # must match its sources (npm run build:apps-script).
+      - name: Apps Script bundle up to date
+        run: npm run check:apps-script
+      - name: Unit tests
+        run: npm test
+      - name: Security rules tests
+        run: npm run test:rules
+
+  rehearsal:
+    name: Prova della pubblicazione
+    needs: check
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Not configured yet
+        if: env.FIREBASE_SERVICE_ACCOUNT == ''
+        run: echo "::notice::Pubblicazione non ancora configurata (SETUP.md, passi 9 e 12), salto la prova."
+      - uses: actions/checkout@v5
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+      - name: Prepare and build
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        uses: ./.github/actions/prepare-deploy
+        with:
+          service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          emails: ${{ secrets.EMAIL_AUTORIZZATE }}
+          closing-houses: ${{ vars.CASE_DA_CHIUDERE }}
+          local-day: ${{ vars.FESTA_LOCALE }}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"
+
+  deploy:
+    name: Pubblica su Firebase
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare and build
+        uses: ./.github/actions/prepare-deploy
+        with:
+          service-account: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          emails: ${{ secrets.EMAIL_AUTORIZZATE }}
+          closing-houses: ${{ vars.CASE_DA_CHIUDERE }}
+          local-day: ${{ vars.FESTA_LOCALE }}
+      - name: Deploy (Hosting, Firestore rules and indexes, Storage rules)
+        run: >-
+          npx firebase deploy --non-interactive --config firebase.deploy.json --project "$FIREBASE_PROJECT"
+          --only hosting,firestore:rules,firestore:indexes,storage
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

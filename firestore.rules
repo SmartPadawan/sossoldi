@@ -1,0 +1,540 @@
+rules_version = '2';
+
+// So'ssoldi — Cloud Firestore security rules.
+//
+// Every house lives under households/{householdId}, apart from the others:
+// an allowlisted Google account (with a verified email) can read or write
+// only the house it belongs to, nothing else.
+// Apps Script uses the owner's OAuth token over the REST API: those requests
+// are authorized by IAM and bypass these rules.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // ALLOWLIST — which accounts enter which house (email → house id).
+    // These are invented, for tests and emulators: DON'T write yours here.
+    // The real ones are in the repository secret EMAIL_AUTORIZZATE
+    // (SETUP.md §12); scripts/prepare-deploy.ts puts them in this map when
+    // publishing.
+    // ========================================================================
+    function householdOfEmail() {
+      return {
+        'anna@example.com': 'casa',
+        'marco@example.com': 'casa',
+        'mina@example.com': 'amici'
+      };
+    }
+
+    function isMember(householdId) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in householdOfEmail()
+        && householdOfEmail()[request.auth.token.email] == householdId;
+    }
+
+    // ---- generic validators ------------------------------------------------
+
+    // Calendar date "YYYY-MM-DD" (Europe/Rome), compared as plain strings.
+    function isDate(v) {
+      return v is string
+        && v.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
+    }
+
+    function isNullableDate(v) {
+      return v == null || isDate(v);
+    }
+
+    function isId(v) {
+      return v is string && v.size() > 0 && v.size() <= 128;
+    }
+
+    function isNullableId(v) {
+      return v == null || isId(v);
+    }
+
+    function isText(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // Positive integer cents, up to 1.000.000,00 €.
+    function isAmount(v) {
+      return v is int && v > 0 && v <= 100000000;
+    }
+
+    // Who a new document says created it: normally whoever writes it; a
+    // restore from the backup ("Ripristina") may keep the other member.
+    function isAuthorOnCreate(householdId, d) {
+      return d.createdBy == request.auth.uid
+        || exists(/databases/$(database)/documents/households/$(householdId)/members/$(d.createdBy));
+    }
+
+    // Odometer reading.
+    function isKm(v) {
+      return v is int && v >= 0 && v <= 9999999;
+    }
+
+    // An uploaded photo (receipt, car document) stored under `pathPattern`, or none.
+    function isPhoto(r, pathPattern) {
+      return r == null || (
+        r is map
+        && r.keys().hasOnly(['path', 'width', 'height', 'sizeBytes', 'uploadedAt'])
+        && r.keys().hasAll(['path', 'width', 'height', 'sizeBytes', 'uploadedAt'])
+        && r.path is string
+        && r.path.matches(pathPattern)
+        && r.width is int && r.width > 0
+        && r.height is int && r.height > 0
+        && r.sizeBytes is int && r.sizeBytes > 0 && r.sizeBytes <= 2 * 1024 * 1024
+        && r.uploadedAt is timestamp
+      );
+    }
+
+    function stampsOnCreate(d) {
+      return d.createdAt == request.time
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+
+    function stampsOnUpdate(d) {
+      return d.createdAt == resource.data.createdAt
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.uid;
+    }
+
+    match /households/{householdId} {
+
+      // ---- households/{householdId} ----------------------------------------
+      function isValidHousehold(d) {
+        return d.keys().hasOnly(['name', 'createdAt', 'currency'])
+          && d.keys().hasAll(['name', 'createdAt', 'currency'])
+          && isText(d.name, 1, 60)
+          && d.currency == 'EUR'
+          && d.createdAt is timestamp;
+      }
+
+      allow read: if isMember(householdId);
+      allow create: if isMember(householdId)
+        && isValidHousehold(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isMember(householdId)
+        && isValidHousehold(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      // ---- members/{uid} ---------------------------------------------------
+      match /members/{uid} {
+        function isValidMember(d) {
+          return d.keys().hasOnly(['email', 'displayName', 'avatarColor', 'easterEggFound', 'createdAt'])
+            && d.keys().hasAll(['email', 'displayName', 'avatarColor', 'easterEggFound', 'createdAt'])
+            && d.email == request.auth.token.email
+            && isText(d.displayName, 1, 30)
+            && isText(d.avatarColor, 1, 32)
+            && d.easterEggFound is bool
+            && d.createdAt is timestamp;
+        }
+
+        allow read: if isMember(householdId);
+        // Everyone edits only their own profile.
+        allow create: if isMember(householdId)
+          && request.auth.uid == uid
+          && isValidMember(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isMember(householdId)
+          && request.auth.uid == uid
+          && isValidMember(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if false;
+      }
+
+      // ---- categories/{categoryId} ----------------------------------------
+      match /categories/{categoryId} {
+        function isValidCategory(d) {
+          return d.keys().hasAll(['name', 'parentId', 'icon', 'color', 'order', 'isSystem',
+                                  'animationKey', 'createdAt', 'updatedAt', 'updatedBy'])
+            && d.keys().hasOnly(['name', 'parentId', 'icon', 'color', 'order', 'isSystem',
+                                 'animationKey', 'budgetMonthlyCents', 'alertThresholds', 'special',
+                                 'outOfTotals', 'car', 'createdAt', 'updatedAt', 'updatedBy'])
+            && isText(d.name, 1, 40)
+            && isNullableId(d.parentId)
+            && d.parentId != categoryId
+            && isText(d.icon, 1, 64)
+            && isText(d.color, 1, 32)
+            && d.order is number
+            && d.isSystem is bool
+            && (d.animationKey == null || isText(d.animationKey, 1, 64))
+            // 730 deduction or warranty for its expenses (optional, came later).
+            && (d.get('special', null) == null || d.special in ['deductible', 'warranty', 'none'])
+            // Expenses listed but not counted in totals (optional, came later).
+            && d.get('outOfTotals', false) is bool
+            // Its expenses can be linked to a car (optional, came later).
+            && (d.get('car', null) == null || d.car in ['fuel', 'car', 'none'])
+            // Budget only on main categories.
+            && (d.get('budgetMonthlyCents', null) == null
+                || (d.parentId == null && isAmount(d.budgetMonthlyCents)))
+            && (d.get('alertThresholds', null) == null
+                || (d.parentId == null
+                    && d.alertThresholds is list
+                    && d.alertThresholds.size() <= 10))
+            // The system category ("Generali") is always a main category.
+            && (d.isSystem == false || d.parentId == null);
+        }
+
+        allow read: if isMember(householdId);
+        // Only the category with id "generali" can be the system one.
+        allow create: if isMember(householdId)
+          && isValidCategory(request.resource.data)
+          && request.resource.data.isSystem == (categoryId == 'generali')
+          && stampsOnCreate(request.resource.data);
+        allow update: if isMember(householdId)
+          && isValidCategory(request.resource.data)
+          && request.resource.data.isSystem == resource.data.isSystem
+          && stampsOnUpdate(request.resource.data);
+        // "Generali" can never be deleted.
+        allow delete: if isMember(householdId) && resource.data.isSystem == false;
+      }
+
+      // ---- expenses/{expenseId} -------------------------------------------
+      match /expenses/{expenseId} {
+        function expenseKeys() {
+          return ['title', 'amountCents', 'date', 'categoryId', 'subcategoryId', 'note',
+                  'receipt', 'receiptPending', 'status', 'recurringId', 'dueDate',
+                  'postponedTo', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+        }
+
+        function isValidReceipt(r) {
+          return isPhoto(r, 'households/' + householdId + '/receipts/.+');
+        }
+
+        // Km and litres of a refuel (Altro › Auto).
+        function isValidRefuel(r) {
+          return r == null || (
+            r is map
+            && r.keys().hasOnly(['energy', 'quantity', 'full'])
+            && r.keys().hasAll(['energy', 'quantity', 'full'])
+            && r.energy in ['petrol', 'diesel', 'lpg', 'methane', 'electricity']
+            && (r.quantity == null || (r.quantity is int && r.quantity > 0 && r.quantity <= 1000000))
+            && r.full is bool
+          );
+        }
+
+        // eventId, deductible, warrantyUntil, importRef, importBatchId, carId,
+        // odometerKm, refuel and carDeadline came later: optional, so older documents stay valid.
+        function isValidExpense(d) {
+          return d.keys().hasOnly(expenseKeys().concat(['eventId', 'deductible', 'warrantyUntil', 'importRef',
+                                                        'importBatchId', 'carId', 'odometerKm', 'refuel', 'carDeadline']))
+            && d.keys().hasAll(expenseKeys())
+            && isNullableId(d.get('eventId', null))
+            && (d.get('deductible', null) == null || d.deductible is bool)
+            && isNullableDate(d.get('warrantyUntil', null))
+            && (d.get('importRef', null) == null || isText(d.importRef, 1, 200))
+            && isNullableId(d.get('importBatchId', null))
+            && isNullableId(d.get('carId', null))
+            && (d.get('odometerKm', null) == null || isKm(d.odometerKm))
+            && isValidRefuel(d.get('refuel', null))
+            && (d.get('carDeadline', null) == null
+                || d.carDeadline in ['tax', 'insurance', 'inspection', 'service'])
+            && isText(d.title, 0, 40)
+            && isAmount(d.amountCents)
+            && isDate(d.date)
+            && isId(d.categoryId)
+            && isNullableId(d.subcategoryId)
+            && isText(d.note, 0, 1000)
+            && isValidReceipt(d.receipt)
+            && d.receiptPending is bool
+            && d.status in ['confirmed', 'pending', 'skipped']
+            && isNullableId(d.recurringId)
+            // Only recurring occurrences can be pending or skipped.
+            && (d.status == 'confirmed' || d.recurringId != null)
+            && isNullableDate(d.dueDate)
+            && isNullableDate(d.postponedTo)
+            && isId(d.createdBy);
+        }
+
+        // A recurring occurrence has the deterministic id rec_{recurringId}_{YYYYMMDD}
+        // of its due date: two phones generating at once always hit the same doc.
+        function isValidOccurrenceId(d) {
+          return d.recurringId == null
+            || (isDate(d.dueDate)
+                && expenseId == 'rec_' + d.recurringId + '_' + d.dueDate.replace('-', ''));
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidExpense(request.resource.data)
+          && isValidOccurrenceId(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        // Either member can edit everything, except who/when created it.
+        allow update: if isMember(householdId)
+          && isValidExpense(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && stampsOnUpdate(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- events/{eventId} ------------------------------------------------
+      // Groups of expenses across categories ("Vacanza Puglia 2026").
+      match /events/{eventId} {
+        function isValidEvent(d) {
+          return d.keys().hasOnly(['name', 'closed', 'archived', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['name', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && isText(d.name, 1, 40)
+            && d.get('closed', false) is bool
+            // Archived (came later): out of the list, and always closed.
+            && d.get('archived', false) is bool
+            && (d.get('archived', false) == false || d.get('closed', false) == true)
+            && isId(d.createdBy);
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidEvent(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        allow update: if isMember(householdId)
+          && isValidEvent(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && stampsOnUpdate(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- cars/{carId} -----------------------------------------------------
+      // Altro › Auto. Expenses and recurring expenses point at one with carId.
+      match /cars/{carId} {
+        function carKeys() {
+          return ['name', 'icon', 'color', 'fuel', 'plate', 'initialKm', 'startDate', 'endDate', 'endKm',
+                  'documents', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+        }
+
+        function isValidDocuments(d) {
+          let photos = 'households/' + householdId + '/cars/' + carId + '/.+';
+          return d is map
+            && d.keys().hasOnly(['registrationFront', 'registrationBack', 'insurance'])
+            && d.keys().hasAll(['registrationFront', 'registrationBack', 'insurance'])
+            && isPhoto(d.registrationFront, photos)
+            && isPhoto(d.registrationBack, photos)
+            && isPhoto(d.insurance, photos);
+        }
+
+        // Next bollo, insurance, inspection and service (came later: optional).
+        function isValidDeadlines(d) {
+          return d == null || (
+            d is map
+            && d.keys().hasOnly(['registeredOn', 'tax', 'insurance', 'insuranceMonths', 'insurer', 'inspection',
+                                 'service', 'serviceKm', 'serviceEveryMonths', 'serviceEveryKm'])
+            && d.keys().hasAll(['registeredOn', 'tax', 'insurance', 'insuranceMonths', 'insurer', 'inspection',
+                                'service', 'serviceKm', 'serviceEveryMonths', 'serviceEveryKm'])
+            && isNullableDate(d.registeredOn)
+            && isNullableDate(d.tax)
+            && isNullableDate(d.insurance)
+            && d.insuranceMonths in [6, 12]
+            && isText(d.insurer, 0, 40)
+            && isNullableDate(d.inspection)
+            // "service" is a reserved word here: no d.service.
+            && isNullableDate(d['service'])
+            && (d.serviceKm == null || isKm(d.serviceKm))
+            && (d.serviceEveryMonths == null
+                || (d.serviceEveryMonths is int && d.serviceEveryMonths >= 1 && d.serviceEveryMonths <= 60))
+            && (d.serviceEveryKm == null || isKm(d.serviceEveryKm))
+          );
+        }
+
+        function isValidCar(d) {
+          return d.keys().hasOnly(carKeys().concat(['deadlines']))
+            && d.keys().hasAll(carKeys())
+            && isText(d.name, 1, 40)
+            && isText(d.icon, 1, 64)
+            && isText(d.color, 1, 32)
+            && d.fuel in ['petrol', 'diesel', 'hybrid', 'plugin', 'electric', 'lpg', 'methane']
+            && isText(d.plate, 0, 12)
+            && isKm(d.initialKm)
+            && isDate(d.startDate)
+            // "Concludi utilizzo".
+            && isNullableDate(d.endDate)
+            && (d.endKm == null || (d.endDate != null && isKm(d.endKm)))
+            && isValidDocuments(d.documents)
+            && isValidDeadlines(d.get('deadlines', null))
+            && isId(d.createdBy);
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidCar(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        allow update: if isMember(householdId)
+          && isValidCar(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && stampsOnUpdate(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- shortcuts/{shortcutId} --------------------------------------------
+      // Ready-made expenses ("Caffè · 1,20 €") for the "+" fan and the app icon.
+      match /shortcuts/{shortcutId} {
+        function shortcutKeys() {
+          return ['title', 'amountCents', 'categoryId', 'subcategoryId', 'note', 'order',
+                  'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+        }
+
+        function isValidShortcut(d) {
+          // icon (came later): optional, null = the category's.
+          return d.keys().hasOnly(shortcutKeys().concat(['icon']))
+            && d.keys().hasAll(shortcutKeys())
+            && isText(d.title, 1, 40)
+            // null: the amount is typed each time.
+            && (d.amountCents == null || isAmount(d.amountCents))
+            && isId(d.categoryId)
+            && isNullableId(d.subcategoryId)
+            && isText(d.note, 0, 1000)
+            && (d.get('icon', null) == null || isText(d.icon, 1, 60))
+            && d.order is int && d.order >= 0 && d.order <= 10000
+            && isId(d.createdBy);
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidShortcut(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        allow update: if isMember(householdId)
+          && isValidShortcut(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && stampsOnUpdate(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- balances/{year} --------------------------------------------------
+      // Money on the accounts at 31 December of a year (Altro › Bilancio): one
+      // entry per account, {name, amountCents}; the app checks each entry
+      // when it reads (rules can't loop over a list).
+      match /balances/{year} {
+        function isValidBalances(d) {
+          return d.keys().hasOnly(['year', 'accounts', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['year', 'accounts', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+            && d.year is int && d.year >= 2000 && d.year <= 2100
+            && string(d.year) == year
+            && d.accounts is list && d.accounts.size() >= 1 && d.accounts.size() <= 30
+            && isId(d.createdBy);
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidBalances(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        allow update: if isMember(householdId)
+          && isValidBalances(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && stampsOnUpdate(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- importRules/{ruleId} --------------------------------------------
+      // Bank import: the category chosen for a shop, reused next time.
+      match /importRules/{ruleId} {
+        function isValidRule(d) {
+          return d.keys().hasOnly(['key', 'categoryId', 'subcategoryId', 'title', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['key', 'categoryId', 'subcategoryId', 'title', 'updatedBy', 'updatedAt'])
+            && isText(d.key, 1, 100)
+            && isId(d.categoryId)
+            && isNullableId(d.subcategoryId)
+            && isText(d.title, 1, 40)
+            && d.updatedBy == request.auth.uid
+            && d.updatedAt == request.time;
+        }
+
+        allow read: if isMember(householdId);
+        allow create, update: if isMember(householdId) && isValidRule(request.resource.data);
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- importBatches/{batchId} ------------------------------------------
+      // Bank import: one record per import ("Import fatti"), to undo it. The
+      // expenses it created carry its id; `changes` keeps what it changed on
+      // documents already there, as they were before.
+      match /importBatches/{batchId} {
+        function isValidBatch(d) {
+          return d.keys().hasOnly(['createdBy', 'createdAt', 'files', 'count', 'totalCents', 'changes'])
+            && d.keys().hasAll(['createdBy', 'createdAt', 'files', 'count', 'totalCents', 'changes'])
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time
+            && d.files is list && d.files.size() <= 30
+            && d.count is int && d.count >= 0
+            && d.totalCents is int && d.totalCents >= 0
+            && d.changes is list && d.changes.size() <= 2000;
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId) && isValidBatch(request.resource.data);
+        allow update: if false;
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- recurring/{recurringId} ----------------------------------------
+      match /recurring/{recurringId} {
+        function recurringKeys() {
+          return ['title', 'amountCents', 'amountType', 'categoryId', 'subcategoryId', 'note',
+                  'frequency', 'startDate', 'endDate', 'active', 'generatedThrough',
+                  'createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+        }
+
+        function isValidFrequency(f) {
+          return f is map
+            && f.keys().hasAll(['type', 'dayOfMonth'])
+            && f.keys().hasOnly(['type', 'dayOfMonth', 'months'])
+            && f.type in ['monthly', 'bimonthly', 'quarterly', 'semiannual', 'yearly', 'specificMonths']
+            && f.dayOfMonth is int && f.dayOfMonth >= 1 && f.dayOfMonth <= 31
+            && (f.get('months', null) == null
+                || (f.months is list
+                    && f.months.size() <= 12
+                    && f.months.hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])))
+            && (f.type != 'specificMonths'
+                || (f.get('months', null) is list && f.months.size() >= 1));
+        }
+
+        function isValidRecurring(d) {
+          // carId (came later): optional, the car its occurrences are linked to.
+          return d.keys().hasOnly(recurringKeys().concat(['carId']))
+            && d.keys().hasAll(recurringKeys())
+            && isNullableId(d.get('carId', null))
+            && isText(d.title, 1, 40)
+            && isAmount(d.amountCents)
+            && d.amountType in ['fixed', 'variable']
+            && isId(d.categoryId)
+            && isNullableId(d.subcategoryId)
+            && isText(d.note, 0, 1000)
+            && isValidFrequency(d.frequency)
+            && isDate(d.startDate)
+            && isNullableDate(d.endDate)
+            && (d.endDate == null || d.endDate >= d.startDate)
+            && d.active is bool
+            && isDate(d.generatedThrough)
+            && isId(d.createdBy);
+        }
+
+        allow read: if isMember(householdId);
+        allow create: if isMember(householdId)
+          && isValidRecurring(request.resource.data)
+          && isAuthorOnCreate(householdId, request.resource.data)
+          && stampsOnCreate(request.resource.data);
+        // Either a regular edit (with audit stamps), or the occurrence
+        // generator moving generatedThrough forward and nothing else.
+        allow update: if isMember(householdId)
+          && isValidRecurring(request.resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && (stampsOnUpdate(request.resource.data)
+              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['generatedThrough'])
+                  && request.resource.data.generatedThrough > resource.data.generatedThrough));
+        allow delete: if isMember(householdId);
+      }
+
+      // ---- meta/{docId} ----------------------------------------------------
+      // Written only by Apps Script (bypasses rules). Read-only for the app.
+      match /meta/{docId} {
+        allow read: if isMember(householdId);
+        allow write: if false;
+      }
+    }
+  }
+}

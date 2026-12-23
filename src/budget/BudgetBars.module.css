@@ -1,0 +1,138 @@
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: var(--fs-20);
+}
+
+.manage {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.line:active {
+  transform: scale(var(--press-scale));
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.top,
+.amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* With large text the pill moves under the name instead of truncating it. */
+.top {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.name {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.amounts > span {
+  white-space: nowrap;
+}
+
+.pct {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ok {
+  color: var(--text-muted);
+}
+
+.warning {
+  background: var(--warning);
+  color: var(--on-accent);
+}
+
+.over {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+
+/* Full width, clipped to --fill: animating the clip avoids a layout pass per frame. */
+.fill {
+  display: block;
+  height: 100%;
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0 round var(--radius-pill));
+  transition: clip-path var(--dur-slow) var(--ease-out);
+}
+
+.fill-ok {
+  background: var(--primary);
+}
+
+.fill-warning {
+  background: var(--warning-strong);
+}
+
+.fill-over {
+  background: var(--danger);
+}
+
+.amounts {
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  row-gap: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}

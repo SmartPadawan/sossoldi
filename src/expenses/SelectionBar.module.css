@@ -1,0 +1,78 @@
+/* Above the bottom nav (and the "+"), within thumb reach, while the list scrolls. */
+.bar {
+  position: fixed;
+  right: max(var(--gutter), calc((100vw - 520px) / 2 + var(--gutter)));
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-8));
+  left: max(var(--gutter), calc((100vw - 520px) / 2 + var(--gutter)));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card), 0 8px 32px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.close,
+.all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+}
+
+.all {
+  padding: 0 var(--space-3);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.count {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.total {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+/* Three equal buttons (four with a car), icon over the label so they fit side by side. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.action {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: var(--space-1);
+  border-radius: var(--radius-field);
+  font-size: var(--fs-13);
+}
+
+.delete {
+  color: var(--danger);
+}

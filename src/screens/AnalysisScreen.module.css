@@ -1,0 +1,197 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Period presets: one scrolling row. */
+.periods {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.periods::-webkit-scrollbar {
+  display: none;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.dates label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.dates input {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filterButton {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: var(--fs-15);
+}
+
+.hiddenNote {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: 700;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: opacity var(--dur-med) var(--ease-out);
+  container-type: inline-size;
+}
+
+/* A new period is loading: keep the previous chart, dimmed (no layout jump). */
+.stale {
+  opacity: 0.5;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+/* Capped by the card width so large system text never pushes it out of the card. */
+.total {
+  font-size: 2.5rem;
+  font-size: min(2.5rem, 14cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* A plain line, not a pill: it often wraps and it only informs. */
+.change {
+  color: var(--text-muted);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+
+/* Chart type: a segmented control. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: calc(var(--radius-field) - 4px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.kind[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(34, 46, 80, 0.12);
+  color: var(--text);
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.back {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-15);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.crumbs strong {
+  color: var(--text);
+}
+
+.legendHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.heading {
+  font-size: var(--fs-20);
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}
+
+.note {
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.linkButton {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.outOfTotals {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--fs-13);
+}

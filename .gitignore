@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+/dist
+/dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+emulator-data/
+
+# Local env (Firebase web config goes in .env.local)
+.env.local
+
+# This installation's values, written when publishing (scripts/prepare-deploy.ts)
+/.instance/
+/firebase.deploy.json
+.env.*.local
+
+# Notes of the /impeccable design skill
+/.impeccable/

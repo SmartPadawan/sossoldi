@@ -1,0 +1,26 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { missingConfigKeys } from './firebase/config'
+import { ConfigMissingScreen } from './screens/ConfigMissingScreen'
+import './styles/global.css'
+// Keeps the theme in step with the phone when "Come il telefono" is chosen.
+import './theme/theme'
+
+const root = createRoot(document.getElementById('root')!)
+
+if (missingConfigKeys.length > 0) {
+  root.render(<ConfigMissingScreen keys={missingConfigKeys} />)
+} else {
+  // Firebase is initialized on import: load it only with a valid config.
+  const [{ App }, { AuthProvider }] = await Promise.all([
+    import('./App'),
+    import('./auth/AuthProvider'),
+  ])
+  root.render(
+    <StrictMode>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </StrictMode>,
+  )
+}

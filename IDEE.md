@@ -28,6 +28,18 @@ avviso di versione nuova). Manca:
 - **Import: Amazon pagato altrove.** Gli ordini non addebitati sulle carte importate restano fuori (vedi
   `docs/IMPORT_ESTRATTI_CONTO.md`).
 
+## Proposte il 23/12
+
+- **Backup automatico su Drive.** Lo script dei report salva ogni settimana una copia completa e tiene le ultime. Oggi il
+  backup è solo manuale e non contiene le regole dell'import.
+- **Riepilogo dell'anno.** Come quello del mese, a gennaio: totale, categorie, spesa più alta, mese più caro.
+- **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
+- **Ricerca sulle spese vecchie.** Una parola rara fa rileggere lo storico a blocchi ogni volta: tenere sul telefono i mesi
+  passati.
+- **Avviso per i salvataggi rifiutati** dopo aver chiuso l'app (da riprodurre).
+- **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
+- **Prove automatiche nel browser** e aggiornamento delle librerie.
+
 ## Rimandate
 
 - **Scorciatoie anche in "Nuova spesa".** Le scorciatoie (Altro › Scorciatoie) sono in Home e

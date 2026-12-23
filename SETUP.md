@@ -10,6 +10,9 @@ pazienza, perché le console di Google hanno tanti menu. Si fa una volta sola.
 (il servizio di Google che ospita l'app e i dati). Non devi modificare nessun file: le tue impostazioni sono due
 **secret** della tua copia, la chiave di pubblicazione (passo 9) e le email che possono entrare (passo 12).
 
+> **Preferisci farti accompagnare?** Un assistente AI può guidarti un passo alla volta: il messaggio da incollare è nel
+> [README](README.md#fatti-guidare-da-unai). Non dargli mai la chiave del passo 9.
+
 ## Prima di cominciare: con o senza foto?
 
 | | Senza foto | Con foto |

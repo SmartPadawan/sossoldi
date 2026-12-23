@@ -25,6 +25,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "vitest.rules.config.ts",
-    "scripts/*.ts"
+    "scripts/*.ts",
+    "playwright.config.ts"
   ]
 }

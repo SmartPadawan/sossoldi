@@ -35,12 +35,11 @@ avviso di versione nuova). Manca:
 - **Riepilogo dell'anno.** Come quello del mese, a gennaio: totale, categorie, spesa più alta, mese più caro.
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
 - **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
-- **Ottimizzazione a tappe** (la prima, storico sul telefono e salvataggi rifiutati, è fatta):
-  1. *Rete di sicurezza*: prove automatiche nel browser su GitHub, poi aggiornamento delle librerie.
-  2. *Avvio e fluidità*: il primo avvio scarica circa 590 kB compressi; pesano le icone delle categorie (60) e le
+- **Ottimizzazione a tappe** (fatte: storico sul telefono e salvataggi rifiutati; prove nel browser e librerie):
+  1. *Avvio e fluidità*: il primo avvio scarica circa 590 kB compressi; pesano le icone delle categorie (60) e le
      animazioni (46). La compressione delle foto scarica un componente da un sito esterno (jsdelivr): tenerlo nell'app. I dati condivisi (`DataProvider`) ridisegnano tutte le schermate a ogni modifica: dividerli.
-  3. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
-  4. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
+  2. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
+  3. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
 
 ## Rimandate
 

@@ -1,5 +1,16 @@
 [
   {
+    "numero": 3,
+    "data": "2026-12-23",
+    "titolo": "Più solida",
+    "punti": [
+      "Ogni modifica all'app viene provata da sola in un browser prima di arrivare sul telefono.",
+      "Se l'app si ricarica mentre guardi un evento, resti su quell'evento.",
+      "Profilo: il campo del nome non esce più dal riquadro.",
+      "Aggiornate le librerie su cui si appoggia l'app."
+    ]
+  },
+  {
     "numero": 2,
     "data": "2026-12-23",
     "titolo": "Ricerca immediata e spese al sicuro",

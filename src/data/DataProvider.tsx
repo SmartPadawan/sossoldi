@@ -123,7 +123,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   )
 
   // Live: events (a few names).
-  const [events, setEvents] = useState<SpendingEvent[]>([])
+  const [loadedEvents, setEvents] = useState<SpendingEvent[] | null>(null)
   useEffect(
     () =>
       onSnapshot(
@@ -190,6 +190,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const hidden = useHiddenExpenseIds()
 
   const value = useMemo(() => {
+    const events = loadedEvents ?? []
     const visible = (list: Expense[]) => (hidden.size === 0 ? list : list.filter((e) => !hidden.has(e.id)))
     const categoryById = new Map(categories.map((c) => [c.id, c]))
     const mainCategories = categories.filter((c) => c.parentId === null)
@@ -216,6 +217,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       recurringLoaded: recurring !== null,
       pendingExpenses: visible(pending),
       events,
+      eventsLoaded: loadedEvents !== null,
       eventById: new Map(events.map((e) => [e.id, e])),
       shortcuts: shortcuts ?? [],
       shortcutsLoaded: shortcuts !== null,
@@ -238,7 +240,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     recurring,
     pending,
     hidden,
-    events,
+    loadedEvents,
     shortcuts,
     balances,
     cars,

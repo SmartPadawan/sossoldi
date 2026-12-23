@@ -56,6 +56,11 @@ amici che c'è una versione nuova, e il numero è la versione dell'app.
 forma di `Expense` alzare `FORMAT` in `src/history/store.ts`; chi modifica molte spese sul server chiama
 `historyIsStale()`. Ogni scrittura di una spesa deve impostare `updatedAt: serverTimestamp()`.
 
+**Dati condivisi** (`src/data/data-context.ts`): `useData()` per ciò che cambia di rado (categorie, persone, eventi, auto…),
+`useLiveExpenses()` solo dove servono davvero le spese recenti, perché ridisegna a ogni modifica. Una spesa non cambiata
+resta lo stesso oggetto: le righe degli elenchi sono `memo` e contano su questo. Per aprire una spesa da una lista
+`useOpenExpense()`, non `useExpenseSheet()`. I limiti di peso e di righe disegnate sono in `tests/e2e/speed.spec.ts`.
+
 **Foto facoltative**: senza Cloud Storage `photosEnabled` (`src/firebase/config.ts`) è falso. Ogni funzione che usa foto
 deve nascondersi e non bloccare niente.
 

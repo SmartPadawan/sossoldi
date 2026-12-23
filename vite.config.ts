@@ -82,6 +82,47 @@ function darkManifest(manifest: Partial<ManifestOptions>): Plugin {
   }
 }
 
+/**
+ * main.tsx imports the app only after checking the configuration, so the
+ * browser would discover its files in a second round, and Firebase with them:
+ * index.html names them all, to download everything at once.
+ */
+function preloadApp(): Plugin {
+  return {
+    name: 'preload-app',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const files = new Set<string>()
+        const add = (fileName: string) => {
+          const chunk = bundle?.[fileName]
+          if (files.has(fileName) || chunk?.type !== 'chunk') return
+          files.add(fileName)
+          chunk.imports.forEach(add)
+        }
+        for (const chunk of Object.values(bundle ?? {})) {
+          if (
+            chunk.type === 'chunk' &&
+            chunk.isDynamicEntry &&
+            /\/src\/(App|auth\/AuthProvider)\.tsx$/.test(chunk.facadeModuleId ?? '')
+          ) {
+            add(chunk.fileName)
+          }
+        }
+        if (files.size === 0) throw new Error('preload-app: App.tsx not found')
+        return [...files]
+          .filter((file) => !html.includes(file))
+          .map((file) => ({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` },
+            injectTo: 'head' as const,
+          }))
+      },
+    },
+  }
+}
+
 // PWA strategy: generateSW.
 // Everything the app needs offline is either a build asset (precached) or a
 // Google Fonts file (runtime cache). Firestore handles its own offline cache in
@@ -98,11 +139,16 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 700,
       rolldownOptions: {
         output: {
-          // Vendor chunks change rarely: app updates don't re-download them.
+          // Few files instead of a hundred: they compress better and arrive sooner.
+          // Libraries change rarely, so app updates don't download them again.
+          // What only a few screens use stays with them (minShareCount), and the
+          // parts of motion loaded on demand stay apart.
           codeSplitting: {
             groups: [
-              { name: 'firebase', test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
-              { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+              { name: 'firebase', priority: 4, test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
+              { name: 'react', priority: 3, test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+              { name: 'libraries', priority: 2, minShareCount: 4, test: /node_modules[\\/]/ },
+              { name: 'shared', priority: 1, minShareCount: 4, test: /[\\/]src[\\/]/ },
             ],
           },
         },
@@ -111,6 +157,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       darkManifest(manifest),
+      preloadApp(),
       VitePWA({
         strategies: 'generateSW',
         // "prompt": the new SW waits until the user taps "Aggiorna".
@@ -138,12 +185,17 @@ export default defineConfig(({ mode }) => {
                 const photo = form.get('photo')
                 if (photo && typeof photo !== 'string') {
                   // `caches` of the service worker (this config is typed without the DOM lib).
-                  type Store = { open: (name: string) => Promise<{ put: (key: string, value: Response) => Promise<void> }> }
+                  type Store = {
+                    open: (name: string) => Promise<{ put: (key: string, value: Response) => Promise<void> }>
+                  }
                   const cache = await (globalThis as unknown as { caches: Store }).caches.open('shared-photo')
                   await cache.put(
                     '/shared-photo',
                     new Response(photo, {
-                      headers: { 'content-type': photo.type || 'image/jpeg', 'x-file-name': encodeURIComponent(photo.name) },
+                      headers: {
+                        'content-type': photo.type || 'image/jpeg',
+                        'x-file-name': encodeURIComponent(photo.name),
+                      },
                     }),
                   )
                 }

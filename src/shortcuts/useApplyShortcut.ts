@@ -7,7 +7,7 @@ import { createExpense, newExpenseId, undoNewExpense } from '../data/expenses'
 import type { Shortcut } from '../data/types'
 import { formatCents } from '../lib/money'
 import { setNewExpenseDraft } from '../sheet/newExpenseDraft'
-import { NEW_EXPENSE, useExpenseSheet } from '../sheet/useExpenseSheet'
+import { NEW_EXPENSE, useOpenExpense } from '../sheet/useExpenseSheet'
 import { shortcutExpense, shortcutTarget } from './apply'
 
 const UNDO_MS = 9000
@@ -20,7 +20,7 @@ const UNDO_MS = 9000
 export function useApplyShortcut() {
   const user = useCurrentUser()
   const { showToast } = useToast()
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   const { categoryById, today, cars } = useData()
 
   return useCallback(

@@ -38,23 +38,20 @@ export function isUnusual(amountCents: number, usual: number | null): usual is n
 }
 
 /** Ids of the unusually high expenses in a list (history: the same list). */
-export function unusualIds(expenses: Expense[]): Set<string> {
-  const ids = new Set<string>()
+export function unusualIds(expenses: readonly Expense[]): Set<string> {
+  // Only the ones with the same title matter: together, a list is read once and not once per expense.
+  const byTitle = new Map<string, Expense[]>()
   for (const e of expenses) {
-    if (!isCounted(e) || !e.title) continue
-    if (isUnusual(e.amountCents, usualAmount(expenses, e.title, e.date, e.id))) ids.add(e.id)
+    const key = isCounted(e) ? normalizeText(e.title) : ''
+    if (!key) continue
+    const same = byTitle.get(key)
+    if (same) same.push(e)
+    else byTitle.set(key, [e])
   }
-  return ids
-}
-
-const cache = new WeakMap<Expense[], Set<string>>()
-
-/** unusualIds, computed once per list (every row of a screen shares it). */
-export function unusualIdsCached(expenses: Expense[]): Set<string> {
-  let ids = cache.get(expenses)
-  if (!ids) {
-    ids = unusualIds(expenses)
-    cache.set(expenses, ids)
+  const ids = new Set<string>()
+  for (const same of byTitle.values()) {
+    if (same.length <= MIN_SAMPLES) continue
+    for (const e of same) if (isUnusual(e.amountCents, usualAmount(same, e.title, e.date, e.id))) ids.add(e.id)
   }
   return ids
 }

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { copy, fill } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { inTotals } from '../data/selectors'
 import { DEFAULT_FILTERS, type MovementFilters } from '../expenses/movementFilters'
 import { formatCents } from '../lib/money'
@@ -12,7 +12,8 @@ import styles from './BudgetBars.module.css'
 
 /** Home: one bar per main category with a budget, most used first. No budgets: no section at all. */
 export function BudgetBars() {
-  const { categories, liveExpenses, today, expensesLoaded, outOfTotals } = useData()
+  const { categories, today, outOfTotals } = useData()
+  const { liveExpenses, expensesLoaded } = useLiveExpenses()
   const navigate = useNavigate()
   const lines = budgetLines(categories, inTotals(liveExpenses, outOfTotals), today)
   if (!expensesLoaded || lines.length === 0) return null

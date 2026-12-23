@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
 interface OverlayState {
@@ -7,16 +7,22 @@ interface OverlayState {
 
 /**
  * An overlay (sheet, dialog) stored in a URL search param on top of the
- * current screen, so Android's back gesture closes it.
+ * current screen, so Android's back gesture closes it. `open` and `close` never
+ * change: whoever gets them passed doesn't redraw when the URL does.
  */
 export function useUrlOverlay(param: string) {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
   const current = params.get(param)
+  const latest = useRef(location)
+  useLayoutEffect(() => {
+    latest.current = location
+  }, [location])
 
   const open = useCallback(
     (value: string) => {
+      const location = latest.current
       const next = new URLSearchParams(location.search)
       next.set(param, value)
       void navigate(
@@ -24,10 +30,11 @@ export function useUrlOverlay(param: string) {
         { state: { overlay: true } satisfies OverlayState },
       )
     },
-    [navigate, param, location.pathname, location.search],
+    [navigate, param],
   )
 
   const close = useCallback(() => {
+    const location = latest.current
     if ((location.state as OverlayState | null)?.overlay) {
       void navigate(-1)
       return
@@ -37,7 +44,7 @@ export function useUrlOverlay(param: string) {
     next.delete(param)
     const search = next.toString()
     void navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true })
-  }, [navigate, param, location.pathname, location.search, location.state])
+  }, [navigate, param])
 
   return { current, open, close }
 }

@@ -8,7 +8,7 @@ import { Chip } from '../components/Chip'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useToast } from '../components/toast-context'
 import { copy, fill } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { postponeOccurrence } from '../data/expenses'
 import { displayTitle } from '../data/selectors'
 import type { Expense } from '../data/types'
@@ -16,7 +16,7 @@ import { usePick } from '../hooks/usePick'
 import { addDaysYmd, formatDayMonth } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import { rememberExpense } from '../sheet/recentlySeen'
-import { useExpenseSheet } from '../sheet/useExpenseSheet'
+import { useOpenExpense } from '../sheet/useExpenseSheet'
 import { useExpenseActions } from '../expenses/useExpenseActions'
 import { toConfirm } from './selectors'
 import styles from './DueCard.module.css'
@@ -85,8 +85,9 @@ function PostponeDialog({ expense, onClose }: { expense: Expense; onClose: () =>
 
 /** Home: recurring occurrences waiting for the real amount. Hidden when empty. */
 export function DueCard() {
-  const { today, pendingExpenses, categoryById } = useData()
-  const { open } = useExpenseSheet()
+  const { today, categoryById } = useData()
+  const { pendingExpenses } = useLiveExpenses()
+  const open = useOpenExpense()
   const quip = usePick(copy.recurring.toConfirm)
   const [postponing, setPostponing] = useState<Expense | null>(null)
   const { skip } = useExpenseActions()

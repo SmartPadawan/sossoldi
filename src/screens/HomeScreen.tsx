@@ -11,7 +11,7 @@ import { EmptyState } from '../components/EmptyState'
 import { Screen } from '../components/Screen'
 import { RowsSkeleton, Skeleton } from '../components/Skeleton'
 import { copy, fill } from '../copy/it'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { inTotals, isCounted, isOutOfTotals, latestExpenses, monthSummary, outOfTotalsInRange } from '../data/selectors'
 import { incomingNames, stillToCome } from '../recurring/selectors'
 import { isNewForMe, useLastVisit } from '../insights/lastVisit'
@@ -26,13 +26,14 @@ import { formatMonth, monthStart, nextMonthStart, sameDayPreviousMonth } from '.
 import { formatCents } from '../lib/money'
 import { RefusedCard } from '../outbox/RefusedCard'
 import { ShortcutButtons } from '../shortcuts/ShortcutButtons'
-import { useExpenseSheet } from '../sheet/useExpenseSheet'
+import { useOpenExpense } from '../sheet/useExpenseSheet'
 import styles from './HomeScreen.module.css'
 
 export function HomeScreen() {
   const user = useCurrentUser()
-  const { me, members, today, liveExpenses, expensesLoaded, outOfTotals, recurring, pendingExpenses } = useData()
-  const { open } = useExpenseSheet()
+  const { me, members, today, outOfTotals, recurring } = useData()
+  const { liveExpenses, expensesLoaded, pendingExpenses } = useLiveExpenses()
+  const open = useOpenExpense()
   // A greeting only on special days (Natale, the local patron…).
   const greeting = usePick(specialDay(today)?.greeting ?? [null])
   const emptyLine = usePick(copy.home.empty)

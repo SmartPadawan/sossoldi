@@ -43,7 +43,7 @@ Sei lo sviluppatore di questo progetto. Leggi tutto il documento prima di scrive
 | Grafici | Apache ECharts con import modulari (tree-shaking), caricato in lazy solo nella schermata Analisi |
 | Date | `date-fns` con locale `it`, fuso orario `Europe/Rome` |
 | Validazione | `zod` |
-| Compressione foto | `browser-image-compression` |
+| Compressione foto | Codice nostro sul canvas del browser (`src/receipts/compress.ts`): nessun codice esterno vede gli scontrini |
 | Coda offline foto | IndexedDB tramite `idb-keyval` |
 | Backend | Firebase: Authentication (Google), Cloud Firestore, Cloud Storage, Hosting |
 | Automazioni | Google Apps Script (cartella `apps-script/`, gestita con `clasp`) |

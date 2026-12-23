@@ -54,7 +54,7 @@ import { useUrlOverlay } from '../hooks/useUrlOverlay'
 import { formatShortDate } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import { rememberExpense } from '../sheet/recentlySeen'
-import { useExpenseSheet } from '../sheet/useExpenseSheet'
+import { useOpenExpense } from '../sheet/useExpenseSheet'
 import { SettingsPage } from './more/SettingsPage'
 
 const NEW = 'nuova'
@@ -214,7 +214,7 @@ function Trends({ stats, refuels, single }: { stats: EnergyStats; refuels: Refue
 }
 
 function RefuelRow({ refuel, single }: { refuel: Refuel; single: boolean }) {
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   const { expense, energy, km, quantity, per100, full } = refuel
   const missing = km === null || quantity === null
   const details = [

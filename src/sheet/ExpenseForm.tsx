@@ -23,7 +23,7 @@ import { budgetAlerts, safeLocalStorage, takeUnseenAlerts } from '../budget/budg
 import { useCelebration } from '../celebrations/celebration-context'
 import { copy, fill } from '../copy/it'
 import { setCarDeadlines } from '../data/cars'
-import { useData } from '../data/data-context'
+import { useData, useLiveExpenses } from '../data/data-context'
 import { createExpense, newExpenseId, updateExpense } from '../data/expenses'
 import { refreshedEstimate, saveEstimate } from '../data/recurring'
 import { inTotals, quickCategories, titleSuggestions } from '../data/selectors'
@@ -59,8 +59,8 @@ interface ExpenseFormProps {
 /** The expense sheet: new expense when `expense` is null, edit otherwise. */
 export function ExpenseForm({ expense, history, onDone }: ExpenseFormProps) {
   const user = useCurrentUser()
-  const { today, liveExpenses, mainCategories, categoryById, subcategoriesOf, members, outOfTotals, recurring, cars, liveFrom } =
-    useData()
+  const { today, mainCategories, categoryById, subcategoriesOf, members, outOfTotals, recurring, cars, liveFrom } = useData()
+  const { liveExpenses } = useLiveExpenses()
   const { showToast } = useToast()
   const { celebrate, afterCelebration } = useCelebration()
   const ids = {

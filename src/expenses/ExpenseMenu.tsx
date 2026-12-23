@@ -23,7 +23,7 @@ import type { Expense } from '../data/types'
 import { EventPicker } from '../events/EventPicker'
 import { formatCents } from '../lib/money'
 import { rememberExpense } from '../sheet/recentlySeen'
-import { useExpenseSheet } from '../sheet/useExpenseSheet'
+import { useOpenExpense } from '../sheet/useExpenseSheet'
 import { ShortcutEditSheet } from '../shortcuts/ShortcutEditSheet'
 import styles from './ExpenseMenu.module.css'
 import { useExpenseActions } from './useExpenseActions'
@@ -64,7 +64,7 @@ export function ExpenseMenu({ expense, onClose, onSelect }: ExpenseMenuProps) {
   const user = useCurrentUser()
   const { categoryById, eventById, cars } = useData()
   const { showToast } = useToast()
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
   const { remove, duplicate } = useExpenseActions()
   const [choosingEvent, setChoosingEvent] = useState(false)
   const [choosingCar, setChoosingCar] = useState(false)

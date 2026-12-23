@@ -2,6 +2,11 @@ import { createContext, useContext } from 'react'
 import type { Ymd } from '../lib/dates'
 import type { Car, Category, Expense, Member, Recurring, Shortcut, SpendingEvent, YearEndBalances } from './types'
 
+/**
+ * What changes rarely: categories, people, events, cars... Kept apart from the
+ * expenses, which change all the time: a new one doesn't redraw the screens
+ * that only need a category's name.
+ */
 export interface DataContextValue {
   today: Ymd
   /** False until categories are known (cache or server). */
@@ -19,15 +24,11 @@ export interface DataContextValue {
   me: Member | null
   /** Re-reads the member profiles (after editing one: they have no listener). */
   refreshMembers: () => void
-  /** Live expenses with date >= liveFrom (every status). */
-  liveExpenses: Expense[]
+  /** Start of the live expenses (see useLiveExpenses). */
   liveFrom: Ymd
-  expensesLoaded: boolean
   /** Every recurring expense, by title. */
   recurring: Recurring[]
   recurringLoaded: boolean
-  /** Recurring occurrences waiting for confirmation (any date). */
-  pendingExpenses: Expense[]
   /** Events, newest first. */
   events: SpendingEvent[]
   eventsLoaded: boolean
@@ -43,6 +44,15 @@ export interface DataContextValue {
   carsLoaded: boolean
 }
 
+export interface LiveExpensesValue {
+  /** Live expenses with date >= liveFrom (every status). An unchanged expense stays the same object. */
+  liveExpenses: Expense[]
+  liveFrom: Ymd
+  expensesLoaded: boolean
+  /** Recurring occurrences waiting for confirmation (any date). */
+  pendingExpenses: Expense[]
+}
+
 export const DataContext = createContext<DataContextValue | null>(null)
 
 export function useData(): DataContextValue {
@@ -50,3 +60,15 @@ export function useData(): DataContextValue {
   if (!value) throw new Error('useData must be used inside <DataProvider>')
   return value
 }
+
+export const LiveExpensesContext = createContext<LiveExpensesValue | null>(null)
+
+/** The recent expenses: whoever calls it redraws at every change of any of them. */
+export function useLiveExpenses(): LiveExpensesValue {
+  const value = useContext(LiveExpensesContext)
+  if (!value) throw new Error('useLiveExpenses must be used inside <DataProvider>')
+  return value
+}
+
+/** Ids of the recent expenses far above the usual amount: a new set only when it really changes. */
+export const UnusualContext = createContext<ReadonlySet<string>>(new Set())

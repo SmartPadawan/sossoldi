@@ -6,13 +6,13 @@ import { restoreOccurrence, skipOccurrence } from '../data/expenses'
 import { deleteWithUndo } from '../data/pendingDeletes'
 import type { Expense } from '../data/types'
 import { setNewExpenseDraft } from '../sheet/newExpenseDraft'
-import { NEW_EXPENSE, useExpenseSheet } from '../sheet/useExpenseSheet'
+import { NEW_EXPENSE, useOpenExpense } from '../sheet/useExpenseSheet'
 
 /** Actions shared by the expense sheet, the long-press menu and "Da confermare". */
 export function useExpenseActions() {
   const user = useCurrentUser()
   const { showToast } = useToast()
-  const { open } = useExpenseSheet()
+  const open = useOpenExpense()
 
   const rejected = useCallback(
     (error: unknown) => {

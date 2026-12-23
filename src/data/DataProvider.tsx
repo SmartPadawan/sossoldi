@@ -1,19 +1,53 @@
-import { getDocs, onSnapshot, query, where } from 'firebase/firestore'
+import { getDocs, onSnapshot, query, where, type QuerySnapshot } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useCurrentUser } from '../auth/auth-context'
 import { useOnline } from '../hooks/useOnline'
 import { useToday } from '../hooks/useToday'
+import { unusualIds } from '../insights/unusual'
 import { liveWindowStart } from '../lib/dates'
 import { bootstrapHousehold } from './bootstrap'
 import { toBalances, toCar, toCategory, toEvent, toExpense, toMember, toRecurring, toShortcut } from './convert'
-import { DataContext } from './data-context'
+import { DataContext, LiveExpensesContext, UnusualContext } from './data-context'
 import { useHiddenExpenseIds } from './pendingDeletes'
 import { outOfTotalsIds } from './selectors'
-import { balancesCol, carsCol, categoriesCol, eventsCol, expensesCol, membersCol, recurringCol, shortcutsCol } from './refs'
+import {
+  balancesCol,
+  carsCol,
+  categoriesCol,
+  eventsCol,
+  expensesCol,
+  membersCol,
+  recurringCol,
+  shortcutsCol,
+} from './refs'
 import type { Car, Category, Expense, Member, Recurring, Shortcut, SpendingEvent, YearEndBalances } from './types'
 
 function byOrder(a: Category, b: Category): number {
   return a.order - b.order || a.name.localeCompare(b.name, 'it')
+}
+
+/**
+ * Expenses of a listener, converting only the documents that changed: the
+ * others stay the same objects, so their rows don't redraw. Null = nothing new
+ * (the listeners also fire when only the connection state changes).
+ */
+function expenseTracker(): (snap: QuerySnapshot) => Expense[] | null {
+  const known = new Map<string, Expense | null>()
+  let first = true
+  return (snap) => {
+    const changes = snap.docChanges({ includeMetadataChanges: true })
+    if (!first && changes.length === 0) return null
+    first = false
+    for (const { type, doc } of changes) {
+      if (type === 'removed') known.delete(doc.id)
+      else known.set(doc.id, toExpense(doc))
+    }
+    return snap.docs.map((d) => known.get(d.id) ?? null).filter((e): e is Expense => e !== null)
+  }
+}
+
+function sameIds(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  return a.size === b.size && [...a].every((id) => b.has(id))
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -47,6 +81,36 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Live: expenses of the current and previous month (and at least 60 days).
+  useEffect(() => {
+    const track = expenseTracker()
+    return onSnapshot(
+      query(expensesCol(), where('date', '>=', liveFrom)),
+      { includeMetadataChanges: true },
+      (snap) => {
+        const expenses = track(snap)
+        if (expenses) setLive({ from: liveFrom, expenses })
+      },
+      (error) => console.warn('Expenses listener failed', error),
+    )
+  }, [liveFrom])
+
+  // Live: categories.
+  useEffect(
+    () =>
+      onSnapshot(
+        categoriesCol(),
+        (snap) => {
+          const list = snap.docs.map(toCategory).filter((c): c is Category => c !== null)
+          setCategories(list.sort(byOrder))
+          // An empty result from the cache on the very first run means "unknown".
+          if (!snap.metadata.fromCache || list.length > 0) setCategoriesKnown(true)
+        },
+        (error) => console.warn('Categories listener failed', error),
+      ),
+    [],
+  )
+
   // First-run setup (household, profile, seed), as soon as we are online.
   useEffect(() => {
     if (!online || bootstrapped.current) return
@@ -65,36 +129,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
     void loadMembers()
   }, [loadMembers])
 
-  // Live: categories.
-  useEffect(
-    () =>
-      onSnapshot(
-        categoriesCol(),
-        (snap) => {
-          const list = snap.docs.map(toCategory).filter((c): c is Category => c !== null)
-          setCategories(list.sort(byOrder))
-          // An empty result from the cache on the very first run means "unknown".
-          if (!snap.metadata.fromCache || list.length > 0) setCategoriesKnown(true)
-        },
-        (error) => console.warn('Categories listener failed', error),
-      ),
-    [],
-  )
-
-  // Live: expenses of the current and previous month (and at least 60 days).
-  useEffect(
-    () =>
-      onSnapshot(
-      query(expensesCol(), where('date', '>=', liveFrom)),
-      { includeMetadataChanges: true },
-      (snap) => {
-        setLive({ from: liveFrom, expenses: snap.docs.map(toExpense).filter((e): e is Expense => e !== null) })
-      },
-      (error) => console.warn('Expenses listener failed', error),
-    ),
-    [liveFrom],
-  )
-
   // Live: recurring expenses (a handful of documents).
   useEffect(
     () =>
@@ -111,16 +145,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
   )
 
   // Live: occurrences to confirm, whatever their date (only a few at a time).
-  useEffect(
-    () =>
-      onSnapshot(
-        query(expensesCol(), where('status', '==', 'pending')),
-        { includeMetadataChanges: true },
-        (snap) => setPending(snap.docs.map(toExpense).filter((e): e is Expense => e !== null)),
-        (error) => console.warn('Pending listener failed', error),
-      ),
-    [],
-  )
+  useEffect(() => {
+    const track = expenseTracker()
+    return onSnapshot(
+      query(expensesCol(), where('status', '==', 'pending')),
+      { includeMetadataChanges: true },
+      (snap) => {
+        const expenses = track(snap)
+        // Usually none: an empty list is not news.
+        if (expenses) setPending((current) => (current.length + expenses.length === 0 ? current : expenses))
+      },
+      (error) => console.warn('Pending listener failed', error),
+    )
+  }, [])
 
   // Live: events (a few names).
   const [loadedEvents, setEvents] = useState<SpendingEvent[] | null>(null)
@@ -191,7 +228,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => {
     const events = loadedEvents ?? []
-    const visible = (list: Expense[]) => (hidden.size === 0 ? list : list.filter((e) => !hidden.has(e.id)))
     const categoryById = new Map(categories.map((c) => [c.id, c]))
     const mainCategories = categories.filter((c) => c.parentId === null)
     const subs = new Map<string, Category[]>()
@@ -210,12 +246,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       members,
       me: members.get(user.uid) ?? null,
       refreshMembers: () => void loadMembers(),
-      liveExpenses: visible(liveExpenses),
       liveFrom,
-      expensesLoaded,
       recurring: recurring ?? [],
       recurringLoaded: recurring !== null,
-      pendingExpenses: visible(pending),
       events,
       eventsLoaded: loadedEvents !== null,
       eventById: new Map(events.map((e) => [e.id, e])),
@@ -233,18 +266,29 @@ export function DataProvider({ children }: { children: ReactNode }) {
     categories,
     members,
     user.uid,
-    liveExpenses,
     liveFrom,
-    expensesLoaded,
     loadMembers,
     recurring,
-    pending,
-    hidden,
     loadedEvents,
     shortcuts,
     balances,
     cars,
   ])
 
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>
+  const liveValue = useMemo(() => {
+    const visible = (list: Expense[]) => (hidden.size === 0 ? list : list.filter((e) => !hidden.has(e.id)))
+    return { liveExpenses: visible(liveExpenses), liveFrom, expensesLoaded, pendingExpenses: visible(pending) }
+  }, [liveExpenses, liveFrom, expensesLoaded, pending, hidden])
+
+  const found = useMemo(() => unusualIds(liveValue.liveExpenses), [liveValue.liveExpenses])
+  const [unusual, setUnusual] = useState(found)
+  if (unusual !== found && !sameIds(unusual, found)) setUnusual(found)
+
+  return (
+    <DataContext.Provider value={value}>
+      <UnusualContext.Provider value={unusual}>
+        <LiveExpensesContext.Provider value={liveValue}>{children}</LiveExpensesContext.Provider>
+      </UnusualContext.Provider>
+    </DataContext.Provider>
+  )
 }

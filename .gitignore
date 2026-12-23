@@ -41,3 +41,7 @@ emulator-data/
 
 # Notes of the /impeccable design skill
 /.impeccable/
+
+# Browser tests (npm run test:e2e)
+/.e2e/
+/firebase.e2e.json

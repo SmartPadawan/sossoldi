@@ -281,7 +281,7 @@ Servono i due secret: la chiave (passo 9.3) e le email (passo 12).
 
 1. Nella tua copia su GitHub: scheda **Actions** → a sinistra **Verifica e pubblica** → a destra **Run workflow** →
    ramo `main` → **Run workflow**.
-2. Dopo circa cinque minuti i job **Controlli e test** e **Pubblica su Firebase** diventano verdi.
+2. Dopo circa sei minuti i job **Controlli e test**, **Prove nel browser** e **Pubblica su Firebase** diventano verdi.
 3. Apri `https://<ID>.web.app`: c'è So'ssoldi.
 
 Per ripubblicare senza modifiche: **Actions** → **Verifica e pubblica** → **Run workflow** → ramo `main` → **Run workflow**.
@@ -377,7 +377,7 @@ reinstalla l'app.
 | Cloud Storage (solo regioni USA) | 5 GB; 5.000 caricamenti e 50.000 letture al mese | foto compresse sotto i 300 KB |
 | Hosting | 10 GB di spazio, 360 MB di traffico al giorno | pochi MB |
 | Authentication (Google) | gratuita | pochi utenti |
-| GitHub Actions | gratis per i repository pubblici; per i privati una quota al mese | circa 5 minuti a pubblicazione |
+| GitHub Actions | gratis per i repository pubblici; per i privati una quota al mese | circa 10 minuti a pubblicazione |
 | Apps Script | gratuito con il tuo account Google | 1 esecuzione al giorno + report mensili |
 
 - **Niente Cloud Functions**: le automazioni girano su Apps Script (passo 19).
@@ -471,6 +471,7 @@ npm run emulators                    # in un terminale: emulatori locali, interf
 npm run dev:emu                      # in un altro: app collegata agli emulatori (.env.emulator)
 npm test                             # test della logica
 npm run test:rules                   # test delle regole sugli emulatori
+npm run test:e2e                     # prove dell'app in un browser, sugli emulatori
 npm run build:apps-script            # rigenera apps-script/dist/Codice.js (da committare)
 ```
 

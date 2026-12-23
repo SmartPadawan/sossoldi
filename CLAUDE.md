@@ -24,8 +24,14 @@ Valgono per chi mantiene il repository originale (`SmartPadawan/sossoldi`), non 
 ## Controlli prima di ogni push
 
 ```bash
-npm run lint && npm run typecheck && npm run check:apps-script && npm test && npm run test:rules && npm run build
+npm run lint && npm run typecheck && npm run check:apps-script && npm test && npm run test:rules && npm run test:e2e && npm run build
 ```
+
+**Prove nel browser** (`tests/e2e/`, Playwright): l'app compilata, su emulatori, con due telefoni finti per casa. `npm run
+test:e2e -- offline --trace on` ne lancia una parte. Una schermata nuova si aggiunge all'elenco di `screens.spec.ts`
+(apertura, accessibilità WCAG AA, niente scorrimento orizzontale, chiaro e scuro); una funzione che scrive dati merita
+una prova sua. Ogni errore in console fa fallire la prova: non allargare `NOISE` (`app.ts`) per zittirne uno vero.
+Un test che passa solo al secondo tentativo è un difetto da capire. `@playwright/test` ha la versione esatta.
 
 Apps Script (`apps-script/`): `apps-script/dist/Codice.js` è generato da `apps-script/src` (+ `src/recurring/schedule.ts`
 e `src/copy/reports.ts`) con `npm run build:apps-script` e va committato. Quando cambia, nel riepilogo dire all'utente

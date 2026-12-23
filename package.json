@@ -14,6 +14,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-sossoldi \"vitest run --config vitest.rules.config.ts\"",
+    "test:e2e": "node tests/e2e/run.ts",
     "build:apps-script": "node scripts/build-apps-script.mjs",
     "check:apps-script": "node scripts/build-apps-script.mjs --check",
     "build:icons": "node scripts/build-category-icons.mjs"
@@ -31,7 +32,9 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "1.63.0",
     "@types/google-apps-script": "^2.0.13",
     "@types/node": "^26.6.3",
     "@types/react": "^19.3.0",

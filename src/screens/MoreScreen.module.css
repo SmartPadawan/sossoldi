@@ -54,11 +54,13 @@
 .nameField {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 .nameField input {
+  width: 100%;
   min-height: var(--tap-min);
   padding: 0 var(--space-4);
   border: 1.5px solid var(--border);

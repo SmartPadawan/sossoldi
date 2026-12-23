@@ -134,7 +134,7 @@ function EventList({ events }: { events: SpendingEvent[] }) {
 
 /** Altro › Eventi › Archivio: archived events (closed, out of the list). */
 export function EventsArchiveScreen() {
-  const { events } = useData()
+  const { events, eventsLoaded } = useData()
   const archived = events.filter((e) => e.archived)
   return (
     <Screen>
@@ -144,7 +144,9 @@ export function EventsArchiveScreen() {
       </Link>
       <h1 className={styles.title}>{copy.events.archiveTitle}</h1>
       <p className={styles.intro}>{copy.events.archiveIntro}</p>
-      {archived.length === 0 ? (
+      {!eventsLoaded ? (
+        <RowsSkeleton rows={4} />
+      ) : archived.length === 0 ? (
         <p className={styles.muted}>{copy.events.archiveEmpty}</p>
       ) : (
         <EventList events={archived} />
@@ -156,7 +158,7 @@ export function EventsArchiveScreen() {
 /** Altro › Eventi: open and closed events with their total; archived ones in "Archivio". */
 export function EventsScreen() {
   const user = useCurrentUser()
-  const { events } = useData()
+  const { events, eventsLoaded } = useData()
   const navigate = useNavigate()
   const rejected = useRejected()
   const [creating, setCreating] = useState(false)
@@ -176,7 +178,9 @@ export function EventsScreen() {
         {copy.events.new}
       </Button>
 
-      {listed.length === 0 ? (
+      {!eventsLoaded ? (
+        <RowsSkeleton rows={4} />
+      ) : listed.length === 0 ? (
         <EmptyState
           icon={<CalendarStarIcon size={48} weight="duotone" />}
           title={copy.events.emptyTitle}
@@ -217,7 +221,7 @@ export function EventsScreen() {
 export function EventDetailScreen() {
   const { id = '' } = useParams()
   const user = useCurrentUser()
-  const { today, eventById, categoryById, ready } = useData()
+  const { today, eventById, categoryById, eventsLoaded } = useData()
   const { loaded, byEvent } = useEventExpenses()
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -226,7 +230,7 @@ export function EventDetailScreen() {
   const event: SpendingEvent | undefined = eventById.get(id)
 
   // Deleted (here or on the other phone): back to the list.
-  if (ready && !event) return <Navigate to="/altro/eventi" replace />
+  if (eventsLoaded && !event) return <Navigate to="/altro/eventi" replace />
   if (!event) return <RowsSkeleton rows={4} />
 
   const expenses = byEvent.get(event.id) ?? []

@@ -62,9 +62,54 @@ jobs:
       - name: Security rules tests
         run: npm run test:rules
 
+  # The app itself in a phone-sized browser, against the emulators: two phones,
+  # offline, every screen. Only invented accounts: the report is safe to publish.
+  browser:
+    name: Prove nel browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      - name: Cache browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Browser tests
+        run: npm run test:e2e
+      - name: Keep the report of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prove-nel-browser
+          path: .e2e/report
+          retention-days: 7
+          if-no-files-found: ignore
+
   rehearsal:
     name: Prova della pubblicazione
-    needs: check
+    needs: [check, browser]
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -91,7 +136,7 @@ jobs:
 
   deploy:
     name: Pubblica su Firebase
-    needs: check
+    needs: [check, browser]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15

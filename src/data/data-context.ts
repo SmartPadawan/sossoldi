@@ -30,6 +30,7 @@ export interface DataContextValue {
   pendingExpenses: Expense[]
   /** Events, newest first. */
   events: SpendingEvent[]
+  eventsLoaded: boolean
   eventById: Map<string, SpendingEvent>
   /** Shortcuts (ready-made expenses), in their order. */
   shortcuts: Shortcut[]

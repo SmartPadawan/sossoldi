@@ -45,6 +45,7 @@ a ogni push e, quando cambia `main`, pubblica su Firebase (Hosting, regole e ind
 | `npm run emulators` + `npm run dev:emu` | sviluppo con gli emulatori locali |
 | `npm test` | test della logica |
 | `npm run test:rules` | test delle regole di sicurezza sugli emulatori (Java 21+) |
+| `npm run test:e2e` | prove dell'app in un browser, sugli emulatori (`npx playwright install chromium` la prima volta) |
 | `npm run lint` / `npm run typecheck` | controlli statici |
 | `npm run build:apps-script` / `npm run check:apps-script` | rigenera / verifica `apps-script/dist/Codice.js` |
 

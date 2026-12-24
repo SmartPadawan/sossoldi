@@ -1,5 +1,15 @@
 [
   {
+    "numero": 8,
+    "data": "2026-12-24",
+    "titolo": "Anche su iPhone",
+    "punti": [
+      "So'ssoldi è pronto per iPhone: ti dice come metterlo in Home, e ha la sua guida.",
+      "L'app si apre prima: se sei già dentro, non aspetta più Google a ogni avvio.",
+      "I campi in cui si scrive sono un po' più grandi e leggibili."
+    ]
+  },
+  {
     "numero": 7,
     "data": "2026-12-24",
     "titolo": "Niente si perde in silenzio",

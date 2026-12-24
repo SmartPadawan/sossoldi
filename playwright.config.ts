@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { WORKERS } from './tests/e2e/houses.ts'
 
 /**
- * E2E_ENGINE=webkit: the same tests on Safari's engine, as an iPhone (on GitHub, job "Prove su iPhone").
+ * E2E_ENGINE=webkit: the same tests on Safari's engine, as an iPhone (on GitHub, job "Prove come iPhone").
  */
 const iphone = process.env.E2E_ENGINE === 'webkit'
 

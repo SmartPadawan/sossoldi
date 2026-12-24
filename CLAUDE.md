@@ -68,6 +68,11 @@ Non serve per ciò che si fa solo con la rete e aspettando la risposta (import, 
 **Diario degli errori** (`src/diagnostics/log.ts`): tutto ciò che passa da `console.warn`/`console.error` finisce nel resoconto di
 Altro › Stato dell'app. Nei messaggi niente titoli, nomi o importi; gli oggetti non vengono scritti.
 
+**iPhone** (`src/lib/platform.ts`): usare `platform` solo per ciò che è davvero diverso (installazione, accesso, file, tastiera).
+I campi di testo hanno almeno 16px, i file si salvano con `mustShare`/`downloadFile` (`src/lib/saveFile.ts`), fogli e finestre
+usano `--keyboard` e `--visible-height`. Su GitHub le prove girano anche con il motore di Safari (`E2E_ENGINE=webkit`, job
+**Prove come iPhone**), che nell'ambiente di Claude non c'è.
+
 **Foto facoltative**: senza Cloud Storage `photosEnabled` (`src/firebase/config.ts`) è falso. Ogni funzione che usa foto
 deve nascondersi e non bloccare niente.
 

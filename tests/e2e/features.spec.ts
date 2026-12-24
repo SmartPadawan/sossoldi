@@ -59,6 +59,8 @@ test('le sottocategorie si riordinano trascinandole', async ({ house, phone }) =
   const [first, second, third] = await order()
   await anna.goto('/altro/categorie')
   const handle = (name: string) => anna.page.getByRole('button', { name: `Trascina per spostare ${name}`, exact: true })
+  // The mouse only reaches what is on screen, and an iPhone's screen is short.
+  await handle(third).evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const from = (await handle(first).boundingBox())!
   const to = (await handle(third).boundingBox())!
   const x = from.x + from.width / 2

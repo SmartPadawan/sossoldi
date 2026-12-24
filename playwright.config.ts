@@ -1,5 +1,10 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 import { WORKERS } from './tests/e2e/houses.ts'
+
+/**
+ * E2E_ENGINE=webkit: the same tests on Safari's engine, as an iPhone (on GitHub, job "Prove come iPhone").
+ */
+const iphone = process.env.E2E_ENGINE === 'webkit'
 
 /** Started by `npm run test:e2e` (tests/e2e/run.ts), with the emulators already running. */
 export default defineConfig({
@@ -16,8 +21,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     // A phone, as the app is meant for.
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
+    ...(iphone ? devices['iPhone 15'] : { viewport: { width: 390, height: 844 }, hasTouch: true }),
     locale: 'it-IT',
     timezoneId: 'Europe/Rome',
     trace: 'retain-on-failure',

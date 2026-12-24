@@ -10,20 +10,25 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { householdOf } from '../config/allowlist'
 import { setHousehold } from '../data/refs'
-import { auth } from '../firebase/app'
+import { auth, canSignIn } from '../firebase/app'
+import { platform } from '../lib/platform'
+import { rememberSignedIn } from './signedIn'
 import { AuthContext, type AuthState, type SignInError } from './auth-context'
 
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
 
 // Popup errors that mean "this environment can't do popups": use a redirect.
-const REDIRECT_FALLBACK = new Set([
-  'auth/popup-blocked',
-  'auth/operation-not-supported-in-this-environment',
-])
+const REDIRECT_FALLBACK = new Set(['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'])
 
 // The user closed the popup or opened a second one: not an error.
 const SILENT = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request'])
+
+/**
+ * An app installed on iPhone never learns that Google's window was closed:
+ * after a while the button works again, with another way next to it.
+ */
+const STUCK_AFTER_MS = 6000
 
 function toSignInError(error: unknown): SignInError | null {
   const code = error instanceof FirebaseError ? error.code : ''
@@ -35,13 +40,14 @@ function toSignInError(error: unknown): SignInError | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' })
   const [signingIn, setSigningIn] = useState(false)
+  const [signInStuck, setSignInStuck] = useState(false)
   const [signInError, setSignInError] = useState<SignInError | null>(null)
   // Kept while the "not allowed" screen is shown: the sign-out that follows
   // must not bounce the user back to the login screen.
   const rejectedEmail = useRef<string | null | undefined>(undefined)
 
   useEffect(() => {
-    getRedirectResult(auth).catch((error: unknown) => setSignInError(toSignInError(error)))
+    if (canSignIn) getRedirectResult(auth).catch((error: unknown) => setSignInError(toSignInError(error)))
 
     // The house opened in this page: another house's account starts afresh,
     // so nothing cached in memory for the first one survives.
@@ -57,11 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         openedHousehold = household.id
         setHousehold(household.id)
         rejectedEmail.current = undefined
+        rememberSignedIn(true)
         setState({ status: 'signedIn', user })
         return
       }
       if (user) {
         rejectedEmail.current = user.email
+        rememberSignedIn(false)
         setState({ status: 'notAllowed', email: user.email })
         void firebaseSignOut(auth)
         return
@@ -70,13 +78,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState({ status: 'notAllowed', email: rejectedEmail.current })
         return
       }
-      setState({ status: 'signedOut' })
+      rememberSignedIn(false)
+      // Signed out, here or by Google: a page that can sign in again.
+      if (!canSignIn) window.location.reload()
+      else setState({ status: 'signedOut' })
     })
   }, [])
 
   const signIn = useCallback(async () => {
     setSignInError(null)
     setSigningIn(true)
+    const stuck = platform.ios
+      ? setTimeout(() => {
+          setSigningIn(false)
+          setSignInStuck(true)
+        }, STUCK_AFTER_MS)
+      : undefined
     try {
       await signInWithPopup(auth, provider)
     } catch (error) {
@@ -91,7 +108,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSignInError(toSignInError(error))
       }
     } finally {
+      clearTimeout(stuck)
       setSigningIn(false)
+    }
+  }, [])
+
+  const signInOtherWay = useCallback(async () => {
+    setSignInError(null)
+    try {
+      await signInWithRedirect(auth, provider)
+    } catch (error) {
+      setSignInError(toSignInError(error))
     }
   }, [])
 
@@ -105,8 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ state, signingIn, signInError, signIn, signOut, resetNotAllowed }),
-    [state, signingIn, signInError, signIn, signOut, resetNotAllowed],
+    () => ({ state, signingIn, signInStuck, signInError, signIn, signInOtherWay, signOut, resetNotAllowed }),
+    [state, signingIn, signInStuck, signInError, signIn, signInOtherWay, signOut, resetNotAllowed],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

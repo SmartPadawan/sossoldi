@@ -1,5 +1,6 @@
 import { day, expect, test } from './app.ts'
 import { expenseDoc } from './db.ts'
+import { hosting } from './hosting.ts'
 
 test('una spesa salvata senza rete arriva dopo, anche se nel frattempo l’app è stata chiusa', async ({
   house,
@@ -19,18 +20,26 @@ test('una spesa salvata senza rete arriva dopo, anche se nel frattempo l’app �
   await expect(anna.page.getByText('non è stata salvata')).toHaveCount(0)
 })
 
-test('l’app installata si apre senza rete', async ({ house, phone }) => {
+test('l’app installata si apre senza rete', async ({ house, phone, browserName }) => {
   await house.write('expenses', { a: expenseDoc({ title: 'Già qui', date: day() }) })
-  const anna = await phone(house.anna, { serviceWorker: true })
-  await expect(anna.row('Già qui')).toBeVisible()
-  await anna.page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
-  await anna.close()
-  await anna.offline(true)
-  await anna.reopen()
-  await expect(anna.row('Già qui')).toBeVisible()
-  // Screens loaded on demand are on the phone too.
-  await anna.page.getByRole('link', { name: 'Analisi' }).click()
-  await expect(anna.page.getByText('Speso nel periodo')).toBeVisible()
+  const site = await hosting()
+  try {
+    const anna = await phone(house.anna, { serviceWorker: true, site: site.url })
+    await expect(anna.row('Già qui')).toBeVisible()
+    await anna.page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+    await anna.close()
+    // The site is really gone. Playwright's "offline" on Safari's engine also stops what the
+    // service worker answers by itself, which a phone without network doesn't do.
+    site.close()
+    if (browserName !== 'webkit') await anna.offline(true)
+    await anna.reopen()
+    await expect(anna.row('Già qui')).toBeVisible()
+    // Screens loaded on demand are on the phone too.
+    await anna.page.getByRole('link', { name: 'Analisi' }).click()
+    await expect(anna.page.getByText('Speso nel periodo')).toBeVisible()
+  } finally {
+    site.close()
+  }
 })
 
 test('una spesa rifiutata dal server si ritrova in Home e si può salvare di nuovo', async ({ house, phone }) => {
@@ -60,14 +69,19 @@ test('anche le altre modifiche rifiutate si ritrovano in Home, con il nome di qu
 }) => {
   const old = expenseDoc({ title: 'Vecchia', date: day(-300) })
   await house.write('expenses', { a: old, b: { ...old, title: 'Vecchissima' } })
-  const anna = await phone(house.anna, { serviceWorker: true })
-  await anna.page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  const anna = await phone(house.anna)
   // The history is on the phone, and shows the change before the server says no.
   await anna.goto('/movimenti')
   await expect(anna.row('Vecchissima')).toBeVisible()
+  // The screens used below, already open once: without a service worker they need the network.
+  const more = anna.page.getByRole('main').getByRole('link', { name: 'Altro' })
+  await anna.page.getByRole('link', { name: 'Altro' }).click()
+  for (const screen of [/^Eventi/, /^Categorie e budget/]) {
+    await anna.page.getByRole('link', { name: screen }).click()
+    await more.click()
+  }
 
   await anna.offline(true)
-  await anna.page.getByRole('link', { name: 'Altro' }).click()
   await anna.page.getByRole('link', { name: /^Categorie e budget/ }).click()
   await anna.page
     .getByRole('main')
@@ -76,7 +90,7 @@ test('anche le altre modifiche rifiutate si ritrovano in Home, con il nome di qu
   await anna.sheet.getByLabel(/^Budget mensile/).fill('250')
   await anna.sheet.getByRole('button', { name: 'Salva', exact: true }).click()
   await expect(anna.page.getByRole('dialog')).toHaveCount(0)
-  await anna.page.getByRole('main').getByRole('link', { name: 'Altro' }).click()
+  await more.click()
   await anna.page.getByRole('link', { name: /^Eventi/ }).click()
   await anna.page.getByRole('button', { name: 'Nuovo evento' }).click()
   const dialog = anna.page.getByRole('alertdialog')
@@ -114,12 +128,15 @@ test('una modifica fatta senza rete e arrivata dopo non dà avvisi', async ({ ho
     .click()
   await anna.sheet.getByLabel(/^Budget mensile/).fill('300')
   await anna.sheet.getByRole('button', { name: 'Salva', exact: true }).click()
-  await expect(anna.page.getByRole('dialog')).toHaveCount(0)
+  // Seen in the list: it is safe on the phone, and the app can be closed.
+  await expect(anna.page.getByRole('main').getByRole('button', { name: /^Alimentari.*300/ })).toBeVisible()
   await anna.close()
   await anna.offline(false)
   await anna.reopen()
   await expect
-    .poll(async () => (await house.list('categories')).find((c) => c.id === 'alimentari')?.budgetMonthlyCents)
+    .poll(async () => (await house.list('categories')).find((c) => c.id === 'alimentari')?.budgetMonthlyCents, {
+      timeout: 20_000,
+    })
     .toBe(300_00)
   await anna.goto('/altro/stato')
   await expect(anna.page.getByRole('heading', { name: 'Tutto a posto' })).toBeVisible({ timeout: 20_000 })

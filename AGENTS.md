@@ -47,8 +47,9 @@ Poi:
 
 Se si interrompe, riassumi i passi fatti e quello da cui ripartire, così può incollarli in una nuova conversazione.
 
-L'app è provata su Android. Su iPhone si installa da Safari (**Condividi → Aggiungi alla schermata Home**), ma non è
-ancora stata verificata: dillo.
+L'app è usata ogni giorno su Android. Su iPhone è provata in automatico con il motore di Safari, ma non ancora da una
+persona: dillo. Lì va **prima** messa in Home da Safari (**Condividi → Aggiungi alla schermata Home**) e **poi** si accede,
+dall'icona (`SETUP.md`, passo 11).
 
 ## Regole da non violare
 

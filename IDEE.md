@@ -31,7 +31,8 @@ avviso di versione nuova). Manca:
 ## Proposte il 23/12
 
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
-- **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
+- **iPhone vero**: l'app è provata con il motore di Safari e ha la sua guida; manca una persona che provi accesso, pressione
+  lunga, tastiera e backup su un telefono vero.
 - **Icone delle categorie in due pezzi.** Il catalogo pesa 60 kB e si scarica al primo avvio, dopo l'app. Dividerlo
   servirebbe solo a chi usa le icone di partenza: rimandato, il guadagno è piccolo.
 

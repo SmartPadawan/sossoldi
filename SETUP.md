@@ -281,7 +281,7 @@ Servono i due secret: la chiave (passo 9.3) e le email (passo 12).
 
 1. Nella tua copia su GitHub: scheda **Actions** → a sinistra **Verifica e pubblica** → a destra **Run workflow** →
    ramo `main` → **Run workflow**.
-2. Dopo circa sei minuti i job **Controlli e test**, **Prove nel browser** e **Pubblica su Firebase** diventano verdi.
+2. Dopo circa sei minuti i job **Controlli e test**, **Prove nel browser**, **Prove come iPhone** e **Pubblica su Firebase** diventano verdi.
 3. Apri `https://<ID>.web.app`: c'è So'ssoldi.
 
 Per ripubblicare senza modifiche: **Actions** → **Verifica e pubblica** → **Run workflow** → ramo `main` → **Run workflow**.
@@ -296,6 +296,8 @@ quello, ripeti dal punto 1. Altri casi sono nel passo 15.
 
 ## 11. Installa l'app sul telefono
 
+### Android
+
 1. Sul telefono Android apri **Chrome** e vai su `https://<ID>.web.app`.
 2. **Accedi con Google** (si apre la finestra di scelta dell'account).
 3. Menu **⋮** → **Aggiungi a schermata Home** (*Add to Home screen*) → **Installa**.
@@ -306,6 +308,27 @@ quello, ripeti dal punto 1. Altri casi sono nel passo 15.
    con l'accesso già fatto e mostrare in alto la striscia gialla "Offline, salvo tutto e sincronizzo dopo".
 7. **Prova il rifiuto**: da una finestra in incognito, accedi con un altro account Google. Deve comparire
    "Questa casa non è la tua".
+
+### iPhone
+
+Prima si mette in Home, **poi** si accede: l'accesso fatto in Safari non vale per l'icona.
+
+1. Apri **Safari** e vai su `https://<ID>.web.app`. Se il link ti è arrivato in una chat, aprilo in Safari.
+2. Tocca **Condividi** (il quadrato con la freccia in su; può stare dentro **…**) → **Aggiungi alla schermata Home** →
+   **Aggiungi**. Se compare l'interruttore **Apri come app web**, lascialo acceso.
+3. Apri **So'ssoldi** dalla nuova icona e **Accedi con Google**. Se non succede niente, dopo qualche secondo compare
+   **Prova in un altro modo**.
+4. **Prova offline**: come al punto 6 qui sopra.
+
+Rispetto ad Android, su iPhone:
+
+- non ci sono le scorciatoie tenendo premuta l'icona, e non si può condividere una foto **verso** So'ssoldi: lo scontrino si
+  aggiunge da dentro l'app;
+- il telefono non vibra;
+- il backup si salva con **Salva** → **Salva su File**.
+
+> So'ssoldi viene provato a ogni modifica con il motore di Safari, ma chi lo mantiene usa Android. Se qualcosa non va su un
+> iPhone vero, manda il resoconto (**Altro → Stato dell'app**).
 
 Ripeti sugli altri telefoni, ognuno con il proprio account autorizzato.
 
@@ -359,6 +382,7 @@ stesse dimensioni** (vedi "Come si modifica un file su GitHub" al passo 1):
 | `public/brand/logo-mark.svg` | SVG | quadrato (es. `viewBox="0 0 96 96"`) | solo simbolo, sfondo trasparente |
 | `public/icons/favicon.svg` | SVG | quadrato | icona della scheda del browser |
 | `public/icons/icon-192.png` | PNG | 192 × 192 px | icona dell'app |
+| `public/icons/apple-touch-icon.png` | PNG | 180 × 180 px | icona su iPhone: sfondo **pieno**, senza trasparenze (gli angoli li arrotonda lui) |
 | `public/icons/icon-512.png` | PNG | 512 × 512 px | icona dell'app e schermata di avvio |
 | `public/icons/icon-maskable-512.png` | PNG | 512 × 512 px | icona adattiva Android: sfondo **pieno** fino ai bordi, disegno entro il **cerchio centrale di 410 px di diametro** (area sicura dell'80%). Puoi controllarla su <https://maskable.app> |
 | `public/icons/shortcut-new-96.png` | PNG | 96 × 96 px | icona della scorciatoia "Nuova spesa" |

@@ -102,6 +102,11 @@ for (const scheme of ['light', 'dark'] as const) {
             path,
           )
           .toEqual([])
+        // Smaller than 16px, an iPhone zooms in at the first tap.
+        const small = await anna.page
+          .locator('input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea')
+          .evaluateAll((fields) => fields.filter((f) => parseFloat(getComputedStyle(f).fontSize) < 16).length)
+        expect.soft(small, `${path}: fields with small text`).toBe(0)
         // Nothing wider than the phone.
         const overflow = await anna.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
         expect.soft(overflow, `${path}: horizontal scroll`).toBeLessThanOrEqual(0)

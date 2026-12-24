@@ -3,10 +3,16 @@ import './diagnostics/log'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { missingConfigKeys } from './firebase/config'
+import { followKeyboard } from './lib/keyboard'
+import { platform } from './lib/platform'
 import { ConfigMissingScreen } from './screens/ConfigMissingScreen'
 import './styles/global.css'
 // Keeps the theme in step with the phone when "Come il telefono" is chosen.
 import './theme/theme'
+
+followKeyboard()
+// An installed app asks to keep its data when the phone runs out of space (offline saves live there).
+if (platform.installed) navigator.storage?.persist?.().catch(() => undefined)
 
 const root = createRoot(document.getElementById('root')!)
 

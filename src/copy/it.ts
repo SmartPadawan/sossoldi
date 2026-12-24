@@ -37,6 +37,19 @@ export const copy = {
       network: 'Niente campo? Per il primo accesso serve la rete, poi funziono anche offline.',
       generic: "Qualcosa è andato storto con l'accesso. Riprova tra un attimo.",
     },
+    // iPhone: closing Google's window tells the app nothing.
+    stuck: 'La finestra di Google non si apre, o non succede niente?',
+    otherWay: 'Prova in un altro modo',
+    // iPhone, in the browser: the app on the Home screen doesn't share this sign-in.
+    iosTitle: 'Su iPhone, prima mettila in Home',
+    iosSteps: [
+      'Tocca Condividi, il quadrato con la freccia in su.',
+      'Scegli “Aggiungi alla schermata Home”.',
+      'Apri So’ssoldi dalla nuova icona e accedi da lì.',
+    ],
+    iosWhy: 'L’accesso fatto qui non vale per l’icona, e l’iPhone dopo un po’ cancella i dati delle pagine che non apri.',
+    insideAnotherApp:
+      'Hai aperto il link dentro un’altra app, e lì Google non fa entrare. Aprilo nel browser: Safari su iPhone, Chrome su Android.',
   },
 
   notAllowed: {
@@ -517,7 +530,7 @@ export const copy = {
     title: 'Scorciatoie',
     menuHint: 'Spese già pronte, in Home e dall’icona dell’app',
     intro:
-      'Spese già pronte. Le prime 6 sono bottoni in Home, le prime 3 compaiono anche tenendo premuta l’icona dell’app. Trascinale per cambiare l’ordine.',
+      'Spese già pronte. Le prime 6 sono bottoni in Home, le prime 3 compaiono anche tenendo premuta l’icona dell’app (su Android). Trascinale per cambiare l’ordine.',
     add: 'Nuova scorciatoia',
     empty: 'Nessuna scorciatoia per ora. Creane una, oppure tieni premuta una spesa in Movimenti e scegli “Salva come scorciatoia”.',
     newTitle: 'Nuova scorciatoia',
@@ -1530,6 +1543,9 @@ export const copy = {
     backup: 'Backup e ripristino',
     backupMenuHint: 'Una copia di tutto, su Drive o in un file, e come rimetterla',
     backupRunning: 'Preparo il file…',
+    // iPhone, installed: a second tap opens the share sheet.
+    backupReady: 'Il file è pronto. Tocca Salva, poi “Salva su File”.',
+    backupSave: 'Salva',
     backupDone: 'Backup pronto: {n} spese in {file}.',
     backupOffline: 'Senza rete ho esportato quello che c’è su questo telefono: potrebbe mancare qualcosa.',
     backupFailed: 'Non sono riuscito a preparare il backup. Riprova con la rete.',

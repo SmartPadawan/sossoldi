@@ -111,7 +111,7 @@ async function cameraPhoto(page: Page): Promise<Buffer> {
   return Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)])
 }
 
-test('una foto grande e girata si salva piccola e dritta', async ({ house, phone }) => {
+test('una foto grande e girata si salva piccola e dritta', async ({ house, phone, browserName }) => {
   const anna = await phone(house.anna)
   const photo = await cameraPhoto(anna.page)
   expect(photo.length).toBeGreaterThan(1_000_000)
@@ -122,9 +122,10 @@ test('una foto grande e girata si salva piccola e dritta', async ({ house, phone
   await anna.sheet.getByLabel('Galleria').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: photo })
   await expect(anna.sheet.getByRole('button', { name: 'Apri lo scontrino a schermo intero' })).toBeVisible()
   await anna.save()
+  // WebP where the browser can make it; an iPhone can't, and makes a JPEG.
   await expect
     .poll(async () => (await house.expense('Foto grande'))?.receipt, { timeout: 20_000 })
-    .toMatchObject({ path: expect.stringMatching(/\.webp$/) })
+    .toMatchObject({ path: expect.stringMatching(browserName === 'webkit' ? /\.(jpg|webp)$/ : /\.webp$/) })
   const receipt = (await house.expense('Foto grande'))?.receipt as { width: number; height: number; sizeBytes: number }
   expect(receipt.height).toBeGreaterThan(receipt.width)
   expect(receipt.height).toBeLessThanOrEqual(1600)

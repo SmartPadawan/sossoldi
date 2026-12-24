@@ -15,14 +15,18 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore'
 import { connectStorageEmulator, getStorage } from 'firebase/storage'
+import { wasSignedIn } from '../auth/signedIn'
 import { firebaseConfig, useEmulators } from './config'
 
 export const app = initializeApp(firebaseConfig)
 
+/** Whether this page can sign somebody in: not when it expects to find them already in (see signedIn.ts). */
+export const canSignIn = !wasSignedIn()
+
 // Auth session persisted in IndexedDB: the app opens signed-in even offline.
 export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-  popupRedirectResolver: browserPopupRedirectResolver,
+  popupRedirectResolver: canSignIn ? browserPopupRedirectResolver : undefined,
 })
 
 // Offline-first Firestore: every write is queued locally and synced later.
@@ -48,9 +52,7 @@ if (useEmulators) {
     __emulatorSignIn: (email: string, name: string) =>
       signInWithCredential(
         auth,
-        GoogleAuthProvider.credential(
-          JSON.stringify({ sub: email, email, email_verified: true, name }),
-        ),
+        GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true, name })),
       ),
   })
 }

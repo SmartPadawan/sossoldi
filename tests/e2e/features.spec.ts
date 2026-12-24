@@ -59,13 +59,37 @@ test('le sottocategorie si riordinano trascinandole', async ({ house, phone }) =
   const [first, second, third] = await order()
   await anna.goto('/altro/categorie')
   const handle = (name: string) => anna.page.getByRole('button', { name: `Trascina per spostare ${name}`, exact: true })
+  // The mouse only reaches what is on screen, and an iPhone's screen is short.
+  await handle(third).evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const from = (await handle(first).boundingBox())!
   const to = (await handle(third).boundingBox())!
   const x = from.x + from.width / 2
-  await anna.page.mouse.move(x, from.y + from.height / 2)
-  await anna.page.mouse.down()
-  await anna.page.mouse.move(x, to.y + to.height * 0.6, { steps: 25 })
-  await anna.page.mouse.up()
+  const y = from.y + from.height / 2
+  const mouse = anna.page.mouse
+  // The code that drags arrives just after the page: pick the row up until it follows.
+  const row = anna.page
+    .getByRole('listitem')
+    .filter({ has: handle(first) })
+    .last()
+  await expect(async () => {
+    await mouse.up()
+    await mouse.move(x, y)
+    await mouse.down()
+    await mouse.move(x, y + 10, { steps: 5 })
+    await expect(row).toHaveAttribute('style', /translateY/, { timeout: 500 })
+  }).toPass()
+  await mouse.move(x, to.y + to.height * 0.6, { steps: 25 })
+  // Let go as a finger does: once the row is seen in its place.
+  const top = async (name: string) => (await handle(name).boundingBox())!.y
+  let nudge = 0
+  await expect
+    .poll(async () => {
+      nudge = 1 - nudge
+      await mouse.move(x, to.y + to.height * 0.6 + nudge)
+      return (await top(second)) < (await top(third)) && (await top(third)) < (await top(first))
+    })
+    .toBe(true)
+  await mouse.up()
   await expect.poll(async () => (await order()).slice(0, 3)).toEqual([second, third, first])
 })
 

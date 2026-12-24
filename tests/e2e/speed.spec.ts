@@ -68,3 +68,23 @@ test('Movimenti disegna solo le prime righe, anche se lo storico arriva prima de
   await anna.page.waitForTimeout(500)
   expect(await anna.page.getByRole('main').locator('li').count()).toBeLessThanOrEqual(130)
 })
+
+test('chi è già dentro non aspetta il codice di accesso di Google; chi esce può rientrare', async ({
+  house,
+  phone,
+}) => {
+  // Phones only: on a computer Firebase loads it later.
+  const anna = await phone(house.anna, { iphone: 'installed' })
+  let asked = 0
+  await anna.page.route(/apis\.google\.com/, () => void asked++)
+  await anna.goto('/')
+  await anna.ready()
+  expect(asked).toBe(0)
+
+  await anna.page.unroute(/apis\.google\.com/)
+  await anna.goto('/altro/profilo')
+  await anna.page.getByRole('button', { name: 'Esci' }).click()
+  await expect(anna.page.getByRole('button', { name: 'Accedi con Google' })).toBeVisible()
+  await anna.signIn(house.marco)
+  await anna.ready()
+})

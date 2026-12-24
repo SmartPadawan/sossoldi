@@ -10,7 +10,7 @@ import {
 } from '@phosphor-icons/react'
 import { AnimatePresence } from 'motion/react'
 import { useId, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useCurrentUser } from '../auth/auth-context'
 import { CategoryIcon } from '../categories/CategoryIcon'
 import { Button } from '../components/Button'
@@ -208,7 +208,7 @@ export function EventsScreen() {
               const { id, write } = createEvent(name, user.uid)
               write.catch(rejected)
               setCreating(false)
-              void navigate(`/altro/eventi/${id}`)
+              void navigate(`/altro/eventi/${id}`, { state: { created: true } })
             }}
           />
         )}
@@ -229,8 +229,11 @@ export function EventDetailScreen() {
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null)
   const event: SpendingEvent | undefined = eventById.get(id)
 
+  // Just created: the listener hands it out a moment later.
+  const created = (useLocation().state as { created?: boolean } | null)?.created === true
+
   // Deleted (here or on the other phone): back to the list.
-  if (eventsLoaded && !event) return <Navigate to="/altro/eventi" replace />
+  if (eventsLoaded && !event && !created) return <Navigate to="/altro/eventi" replace />
   if (!event) return <RowsSkeleton rows={4} />
 
   const expenses = byEvent.get(event.id) ?? []

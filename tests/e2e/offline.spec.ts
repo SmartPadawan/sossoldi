@@ -38,7 +38,7 @@ test('una spesa rifiutata dal server si ritrova in Home e si può salvare di nuo
   await anna.offline(true)
   await anna.addExpense('Rifiutata', '42,50')
   await anna.close()
-  await house.refuseExpenses(true)
+  await house.refuseWrites(true)
   await anna.offline(false)
   await anna.reopen()
 
@@ -48,10 +48,81 @@ test('una spesa rifiutata dal server si ritrova in Home e si può salvare di nuo
   await card.getByRole('button', { name: 'Riprova' }).click()
   await expect(anna.page.getByText('il server la rifiuta ancora')).toBeVisible()
   await expect(card).toBeVisible()
-  await house.refuseExpenses(false)
+  await house.refuseWrites(false)
   await card.getByRole('button', { name: 'Riprova' }).click()
   await expect(card).toHaveCount(0)
   await expect.poll(async () => (await house.expense('Rifiutata'))?.amountCents).toBe(4250)
+})
+
+test('anche le altre modifiche rifiutate si ritrovano in Home, con il nome di quello che va rifatto', async ({
+  house,
+  phone,
+}) => {
+  const old = expenseDoc({ title: 'Vecchia', date: day(-300) })
+  await house.write('expenses', { a: old, b: { ...old, title: 'Vecchissima' } })
+  const anna = await phone(house.anna, { serviceWorker: true })
+  await anna.page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  // The history is on the phone, and shows the change before the server says no.
+  await anna.goto('/movimenti')
+  await expect(anna.row('Vecchissima')).toBeVisible()
+
+  await anna.offline(true)
+  await anna.page.getByRole('link', { name: 'Altro' }).click()
+  await anna.page.getByRole('link', { name: /^Categorie e budget/ }).click()
+  await anna.page
+    .getByRole('main')
+    .getByRole('button', { name: /^Alimentari/ })
+    .click()
+  await anna.sheet.getByLabel(/^Budget mensile/).fill('250')
+  await anna.sheet.getByRole('button', { name: 'Salva', exact: true }).click()
+  await expect(anna.page.getByRole('dialog')).toHaveCount(0)
+  await anna.page.getByRole('main').getByRole('link', { name: 'Altro' }).click()
+  await anna.page.getByRole('link', { name: /^Eventi/ }).click()
+  await anna.page.getByRole('button', { name: 'Nuovo evento' }).click()
+  const dialog = anna.page.getByRole('alertdialog')
+  await dialog.getByRole('textbox').fill('Gita')
+  await dialog.getByRole('button', { name: 'Crea' }).click()
+  await expect(anna.page.getByRole('heading', { name: 'Gita' })).toBeVisible()
+  await anna.close()
+
+  await house.refuseWrites(true)
+  await anna.offline(false)
+  await anna.reopen()
+  const card = anna.page.getByRole('alert').filter({ hasText: '2 modifiche non sono state salvate' })
+  await expect(card).toContainText('Categoria “Alimentari”: modifica', { timeout: 20_000 })
+  await expect(card).toContainText('Evento “Gita”: creazione')
+  await anna.goto('/altro/stato')
+  await expect(anna.page.getByText('Il server ha rifiutato 2 salvataggi')).toBeVisible()
+
+  await house.refuseWrites(false)
+  await anna.goto('/')
+  await anna.page.getByRole('button', { name: 'Ho capito' }).last().click()
+  await anna.page.getByRole('button', { name: 'Vai a rifarla' }).click()
+  await expect(anna.page.getByRole('heading', { name: 'Categorie e budget' })).toBeVisible()
+  await anna.goto('/')
+  await expect(anna.page.getByText(/Speso a/)).toBeVisible()
+  await expect(anna.page.getByRole('alert')).toHaveCount(0)
+})
+
+test('una modifica fatta senza rete e arrivata dopo non dà avvisi', async ({ house, phone }) => {
+  const anna = await phone(house.anna)
+  await anna.goto('/altro/categorie')
+  await anna.offline(true)
+  await anna.page
+    .getByRole('main')
+    .getByRole('button', { name: /^Alimentari/ })
+    .click()
+  await anna.sheet.getByLabel(/^Budget mensile/).fill('300')
+  await anna.sheet.getByRole('button', { name: 'Salva', exact: true }).click()
+  await expect(anna.page.getByRole('dialog')).toHaveCount(0)
+  await anna.close()
+  await anna.offline(false)
+  await anna.reopen()
+  await expect
+    .poll(async () => (await house.list('categories')).find((c) => c.id === 'alimentari')?.budgetMonthlyCents)
+    .toBe(300_00)
+  await anna.goto('/altro/stato')
+  await expect(anna.page.getByRole('heading', { name: 'Tutto a posto' })).toBeVisible({ timeout: 20_000 })
 })
 
 test('le spese di anni fa: ricerca, modifiche dell’altro telefono, eliminazioni, senza rete', async ({

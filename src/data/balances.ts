@@ -1,5 +1,6 @@
 import { deleteDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import type { AccountBalance } from '../balance/bilancio'
+import { track } from '../outbox/track'
 import { balancesRef } from './refs'
 import { balancesInputSchema, type YearEndBalances } from './types'
 
@@ -15,8 +16,12 @@ export function saveBalances(
   uid: string,
 ): Promise<void> {
   const data = { accounts: balancesInputSchema.parse(accounts) }
-  if (existing) return updateDoc(balancesRef(year), { ...data, updatedBy: uid, updatedAt: serverTimestamp() })
-  return setDoc(balancesRef(year), {
+  const id = String(year)
+  if (existing) {
+    const write = updateDoc(balancesRef(year), { ...data, updatedBy: uid, updatedAt: serverTimestamp() })
+    return track({ kind: 'balances', action: 'update', id, name: id, fields: data }, write)
+  }
+  const write = setDoc(balancesRef(year), {
     year,
     ...data,
     createdBy: uid,
@@ -24,8 +29,9 @@ export function saveBalances(
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   })
+  return track({ kind: 'balances', action: 'create', id, name: id }, write)
 }
 
 export function deleteBalances(year: number): Promise<void> {
-  return deleteDoc(balancesRef(year))
+  return track({ kind: 'balances', action: 'delete', id: String(year), name: String(year) }, deleteDoc(balancesRef(year)))
 }

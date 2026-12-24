@@ -12,6 +12,7 @@ import { db } from '../firebase/app'
 import type { CompressedPhoto } from '../receipts/compress'
 import { cancelUpload, carPhotoJob, enqueueDelete, enqueueUpload, newFileName } from '../receipts/queue'
 import { chunkOperations } from './categoryHelpers'
+import { track } from '../outbox/track'
 import { toExpense } from './convert'
 import { emitExpenseEvent } from './events'
 import { carRef, carsCol, expenseRef, expensesCol, recurringCol, recurringRef } from './refs'
@@ -64,8 +65,9 @@ function queuePhotos(carId: string, existing: Car | null, changes: CarPhotoChang
 }
 
 export function createCar(id: string, input: CarInput, photos: CarPhotoChanges, uid: string): Promise<void> {
+  const data = carInputSchema.parse(input)
   const write = setDoc(carRef(id), {
-    ...carInputSchema.parse(input),
+    ...data,
     endDate: null,
     endKm: null,
     documents: { registrationFront: null, registrationBack: null, insurance: null },
@@ -75,44 +77,42 @@ export function createCar(id: string, input: CarInput, photos: CarPhotoChanges, 
     updatedAt: serverTimestamp(),
   })
   queuePhotos(id, null, photos)
-  return write
+  return track({ kind: 'car', action: 'create', id, name: data.name }, write)
 }
 
 export function updateCar(existing: Car, input: CarInput, photos: CarPhotoChanges, uid: string): Promise<void> {
   const removed = Object.fromEntries(
     CAR_DOCUMENTS.filter((slot) => photos[slot]?.type === 'remove').map((slot) => [`documents.${slot}`, null]),
   )
+  const data = carInputSchema.parse(input)
   const write = updateDoc(carRef(existing.id), {
-    ...carInputSchema.parse(input),
+    ...data,
     ...removed,
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   })
   queuePhotos(existing.id, existing, photos)
-  return write
+  return track({ kind: 'car', action: 'update', id: existing.id, name: data.name, fields: data }, write)
 }
 
 /** The whole map each time: cars added before deadlines existed don't have it. */
 export function setCarDeadlines(id: string, deadlines: CarDeadlines, uid: string): Promise<void> {
-  return updateDoc(carRef(id), {
-    deadlines: carDeadlinesSchema.parse(deadlines),
-    updatedBy: uid,
-    updatedAt: serverTimestamp(),
-  })
+  const fields = { deadlines: carDeadlinesSchema.parse(deadlines) }
+  const write = updateDoc(carRef(id), { ...fields, updatedBy: uid, updatedAt: serverTimestamp() })
+  return track({ kind: 'car', action: 'update', id, fields }, write)
 }
 
 /** "Concludi utilizzo": the car leaves the pickers; its expenses and numbers stay. */
 export function concludeCar(id: string, end: { date: string; km: number | null }, uid: string): Promise<void> {
-  return updateDoc(carRef(id), {
-    endDate: end.date,
-    endKm: end.km,
-    updatedBy: uid,
-    updatedAt: serverTimestamp(),
-  })
+  const fields = { endDate: end.date, endKm: end.km }
+  const write = updateDoc(carRef(id), { ...fields, updatedBy: uid, updatedAt: serverTimestamp() })
+  return track({ kind: 'car', action: 'update', id, fields }, write)
 }
 
 export function reopenCar(id: string, uid: string): Promise<void> {
-  return updateDoc(carRef(id), { endDate: null, endKm: null, updatedBy: uid, updatedAt: serverTimestamp() })
+  const fields = { endDate: null, endKm: null }
+  const write = updateDoc(carRef(id), { ...fields, updatedBy: uid, updatedAt: serverTimestamp() })
+  return track({ kind: 'car', action: 'update', id, fields }, write)
 }
 
 /** Deletes the car and its document photos; expenses and recurring stay, without a car. Needs the network. */

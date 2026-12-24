@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase/app'
 import { historyIsStale } from '../history/store'
+import { track } from '../outbox/track'
 import { categoriesCol, categoryRef, expensesCol, importRulesCol, recurringCol, shortcutsCol } from './refs'
 import { chunkOperations, cleanThresholds, nextOrder, planCategoryChange, type CategoryChange } from './categoryHelpers'
 import { GENERALI_ID } from './seed'
@@ -18,7 +19,8 @@ import type { CarRelation, Category, CategorySpecial } from './types'
 
 /** Animation for a category; null = inherit (main category, then default). */
 export function setCategoryAnimation(id: string, animationKey: string | null, uid: string): Promise<void> {
-  return updateDoc(categoryRef(id), { animationKey, updatedBy: uid, updatedAt: serverTimestamp() })
+  const write = updateDoc(categoryRef(id), { animationKey, updatedBy: uid, updatedAt: serverTimestamp() })
+  return track({ kind: 'category', action: 'update', id, fields: { animationKey } }, write)
 }
 
 export interface CategoryInput {
@@ -62,29 +64,29 @@ export function createCategory(input: CategoryInput, parent: Category | null, si
       }
   const batch = writeBatch(db)
   batch.set(ref, data)
-  return { id: ref.id, write: batch.commit() }
+  return { id: ref.id, write: track({ kind: 'category', action: 'create', id: ref.id, name: base.name }, batch.commit()) }
 }
 
 export function updateCategory(category: Category, input: CategoryInput, subcategories: Category[], uid: string) {
   const stamps = { updatedBy: uid, updatedAt: serverTimestamp() }
   const batch = writeBatch(db)
   const special = category.parentId === null ? (input.special ?? 'none') : input.special
-  const common = {
+  const plain = {
     name: input.name.trim(),
     icon: input.icon,
     animationKey: input.animationKey,
     special,
     outOfTotals: input.outOfTotals,
     car: input.car,
-    ...stamps,
+  }
+  const common = { ...plain, ...stamps }
+  const mainOnly = {
+    color: input.color,
+    budgetMonthlyCents: input.budgetMonthlyCents,
+    alertThresholds: cleanThresholds(input.alertThresholds),
   }
   if (category.parentId === null) {
-    batch.update(categoryRef(category.id), {
-      ...common,
-      color: input.color,
-      budgetMonthlyCents: input.budgetMonthlyCents,
-      alertThresholds: cleanThresholds(input.alertThresholds),
-    })
+    batch.update(categoryRef(category.id), { ...common, ...mainOnly })
     // Keep subcategories on the main category's color.
     if (input.color !== category.color) {
       for (const sub of subcategories) batch.update(categoryRef(sub.id), { color: input.color, ...stamps })
@@ -92,7 +94,8 @@ export function updateCategory(category: Category, input: CategoryInput, subcate
   } else {
     batch.update(categoryRef(category.id), common)
   }
-  return batch.commit()
+  const fields = category.parentId === null ? { ...plain, ...mainOnly } : plain
+  return track({ kind: 'category', action: 'update', id: category.id, name: plain.name, fields }, batch.commit())
 }
 
 /** "Suggerisci icone": new icons for several categories at once. */
@@ -100,7 +103,7 @@ export function setCategoryIcons(changes: { id: string; icon: string }[], uid: s
   const commits = chunkOperations(changes).map((chunk) => {
     const batch = writeBatch(db)
     for (const { id, icon } of chunk) batch.update(categoryRef(id), { icon, updatedBy: uid, updatedAt: serverTimestamp() })
-    return batch.commit()
+    return track({ kind: 'category', action: 'update', id: chunk[0].id, fields: { icon: chunk[0].icon } }, batch.commit())
   })
   return Promise.all(commits).then(() => undefined)
 }
@@ -108,13 +111,15 @@ export function setCategoryIcons(changes: { id: string; icon: string }[], uid: s
 /** Saves a new order for siblings (only the ones that moved). */
 export function reorderCategories(ordered: Category[], uid: string): Promise<void> | null {
   const batch = writeBatch(db)
-  let changes = 0
+  let moved: { id: string; order: number } | null = null
   ordered.forEach((category, index) => {
     if (category.isSystem || category.order === index) return
     batch.update(categoryRef(category.id), { order: index, updatedBy: uid, updatedAt: serverTimestamp() })
-    changes += 1
+    moved ??= { id: category.id, order: index }
   })
-  return changes ? batch.commit() : null
+  // A cast: assigned inside the callback, where TypeScript doesn't look.
+  const first = moved as { id: string; order: number } | null
+  return first && track({ kind: 'category', action: 'order', id: first.id, fields: { order: first.order } }, batch.commit())
 }
 
 // ---- deletion (section 5.3 of the specs) ------------------------------------

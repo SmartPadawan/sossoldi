@@ -22,6 +22,8 @@ export default defineConfig({
     timezoneId: 'Europe/Rome',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // A button that isn't there: say so soon, not at the end of the test.
+    actionTimeout: 10_000,
   },
   webServer: {
     command: 'npx vite preview --outDir .e2e/dist --port 4173 --strictPort',

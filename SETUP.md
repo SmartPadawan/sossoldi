@@ -397,6 +397,11 @@ reinstalla l'app.
 
 ## 15. Problemi comuni
 
+**L'app si apre, ma qualcosa non torna.** Guarda in **Altro → Stato dell'app**: dice se ci sono salvataggi in attesa o
+rifiutati, foto da caricare, lavori dello script falliti. **Copia il resoconto** prepara un testo da mandare a chi ti aiuta:
+non contiene spese, importi, nomi o email. Se in Movimenti mancano spese vecchie, lì c'è anche **Riscarica le spese
+passate**.
+
 **Il job "Pubblica su Firebase" fallisce con "Manca il secret FIREBASE_SERVICE_ACCOUNT".** Rifai il passo 9.3:
 il nome del secret deve essere esattamente `FIREBASE_SERVICE_ACCOUNT`.
 

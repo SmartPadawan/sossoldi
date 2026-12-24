@@ -26,6 +26,7 @@ import { usePreference } from '../hooks/usePreference'
 import { formatMonth, monthStart, nextMonthStart, sameDayPreviousMonth } from '../lib/dates'
 import { formatCents } from '../lib/money'
 import { RefusedCard } from '../outbox/RefusedCard'
+import { RefusedWritesCard } from '../outbox/RefusedWritesCard'
 import { ShortcutButtons } from '../shortcuts/ShortcutButtons'
 import { useOpenExpense } from '../sheet/useExpenseSheet'
 import styles from './HomeScreen.module.css'
@@ -82,6 +83,8 @@ export function HomeScreen() {
       )}
 
       <RefusedCard />
+
+      <RefusedWritesCard />
 
       <section className={styles.card} aria-labelledby="home-total">
         <h2 id="home-total" className={styles.label}>

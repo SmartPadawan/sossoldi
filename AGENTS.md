@@ -13,7 +13,8 @@ servono ad accoglierla.
 - **Se è generica** ("ciao", il solo link, "cos'è?", "aiutami"), spiega in una frase cos'è l'app e chiedi cosa vuole
   fare, proponendo queste scelte:
   1. **Installarla per casa mia** → "Guidare l'installazione", qui sotto
-  2. **Risolvere un problema** con una copia già installata → `SETUP.md`, passo 15
+  2. **Risolvere un problema** con una copia già installata → `SETUP.md`, passo 15. Se l'app si apre, fatti mandare il
+     resoconto: **Altro → Stato dell'app → Copia il resoconto** (non contiene dati personali)
   3. **Aggiornare la mia copia** → `SETUP.md`, passo 23
   4. **Cambiare qualcosa** (chi può entrare, la festa del patrono, attivare le foto, i report…) → `SETUP.md`, indice
   5. **Capire come funziona**, o modificare il codice → `README.md` e `CLAUDE.md`

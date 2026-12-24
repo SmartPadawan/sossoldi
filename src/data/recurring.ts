@@ -1,6 +1,7 @@
 import { doc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase/app'
 import type { Ymd } from '../lib/dates'
+import { track } from '../outbox/track'
 import { billsOf, estimateFrom } from '../recurring/estimate'
 import { shiftDay, type Frequency } from '../recurring/schedule'
 import { toExpense } from './convert'
@@ -36,7 +37,7 @@ export function newRecurringId(): string {
 
 export function createRecurring(id: string, input: RecurringInput, uid: string): Promise<void> {
   const data = inputDoc(input)
-  return setDoc(recurringRef(id), {
+  const write = setDoc(recurringRef(id), {
     ...data,
     active: true,
     // A start date in the past fills in the due dates since then.
@@ -46,6 +47,7 @@ export function createRecurring(id: string, input: RecurringInput, uid: string):
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   })
+  return track({ kind: 'recurring', action: 'create', id, name: data.title }, write)
 }
 
 export function updateRecurring(existing: Recurring, input: RecurringInput, uid: string): Promise<void> {
@@ -54,12 +56,13 @@ export function updateRecurring(existing: Recurring, input: RecurringInput, uid:
   // ids keep the ones already there untouched).
   const beforeStart = shiftDay(data.startDate, -1)
   const generatedThrough = beforeStart < existing.generatedThrough ? beforeStart : existing.generatedThrough
-  return updateDoc(recurringRef(existing.id), {
+  const write = updateDoc(recurringRef(existing.id), {
     ...data,
     generatedThrough,
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   })
+  return track({ kind: 'recurring', action: 'update', id: existing.id, name: data.title, fields: data }, write)
 }
 
 /**
@@ -70,12 +73,13 @@ export function setRecurringActive(existing: Recurring, active: boolean, uid: st
   const yesterday = shiftDay(today, -1)
   const generatedThrough =
     active && existing.generatedThrough < yesterday ? yesterday : existing.generatedThrough
-  return updateDoc(recurringRef(existing.id), {
+  const write = updateDoc(recurringRef(existing.id), {
     active,
     generatedThrough,
     updatedBy: uid,
     updatedAt: serverTimestamp(),
   })
+  return track({ kind: 'recurring', action: 'update', id: existing.id, name: existing.title, fields: { active } }, write)
 }
 
 /**
@@ -87,7 +91,7 @@ export function deleteRecurring(existing: Recurring, pendingOccurrences: Expense
   batch.delete(recurringRef(existing.id))
   const toDelete = pendingOccurrences.filter((e) => e.recurringId === existing.id && e.status === 'pending')
   for (const expense of toDelete) batch.delete(expenseRef(expense.id))
-  const write = batch.commit()
+  const write = track({ kind: 'recurring', action: 'delete', id: existing.id, name: existing.title }, batch.commit())
   for (const expense of toDelete) emitExpenseEvent({ type: 'deleted', id: expense.id })
   return write
 }
@@ -140,5 +144,6 @@ export function saveEstimate(rec: Recurring, update: EstimateUpdate, uid: string
   const batch = writeBatch(db)
   batch.update(recurringRef(rec.id), { amountCents: update.estimate, ...stamps })
   for (const e of update.pending) batch.update(expenseRef(e.id), { amountCents: update.estimate, ...stamps })
-  return batch.commit()
+  const fields = { amountCents: update.estimate }
+  return track({ kind: 'recurring', action: 'update', id: rec.id, name: rec.title, fields }, batch.commit())
 }

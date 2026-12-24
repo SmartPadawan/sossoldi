@@ -1,6 +1,7 @@
 import { getDocs, onSnapshot, query, where, type QuerySnapshot } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useCurrentUser } from '../auth/auth-context'
+import { noteServer } from '../diagnostics/server'
 import { useOnline } from '../hooks/useOnline'
 import { useToday } from '../hooks/useToday'
 import { unusualIds } from '../insights/unusual'
@@ -88,6 +89,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       query(expensesCol(), where('date', '>=', liveFrom)),
       { includeMetadataChanges: true },
       (snap) => {
+        noteServer(!snap.metadata.fromCache)
         const expenses = track(snap)
         if (expenses) setLive({ from: liveFrom, expenses })
       },

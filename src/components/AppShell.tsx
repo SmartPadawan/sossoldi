@@ -31,6 +31,7 @@ const TITLES: Record<string, string> = {
   '/altro/auto': copy.cars.title,
   '/altro/profilo': copy.more.profile,
   '/altro/novita': copy.news.title,
+  '/altro/stato': copy.status.title,
   '/altro/aspetto': copy.more.appearance,
   '/altro/aspetto/animazioni': copy.animations.title,
   '/altro/backup': copy.more.backup,

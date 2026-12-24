@@ -1,5 +1,6 @@
 import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { follow } from '../outbox/store'
+import { track } from '../outbox/track'
 import type { CompressedPhoto } from '../receipts/compress'
 import { cancelUpload, enqueueDelete, enqueueUpload, newFileName } from '../receipts/queue'
 import { emitExpenseEvent } from './events'
@@ -141,7 +142,7 @@ export function deleteExpense(existing: Expense): Promise<void> {
   cancelUpload(existing.id).catch(logQueueError)
   if (existing.receipt) enqueueDelete(existing.receipt.path).catch(logQueueError)
   emitExpenseEvent({ type: 'deleted', id: existing.id })
-  return write
+  return track({ kind: 'expense', action: 'delete', id: existing.id, name: existing.title }, write)
 }
 
 /** "Rimanda": the occurrence comes back on that date, labelled "rimandata". */
@@ -155,7 +156,7 @@ export function postponeOccurrence(existing: Expense, date: string, uid: string)
     type: 'saved',
     expense: { ...existing, postponedTo: date, updatedBy: uid, updatedAt: new Date(), pendingSync: true },
   })
-  return write
+  return track({ kind: 'expense', action: 'update', id: existing.id, name: existing.title, fields: { postponedTo: date } }, write)
 }
 
 /** "Annulla" after "Salta": the occurrence is waiting again in "Da confermare". */
@@ -169,7 +170,7 @@ export function restoreOccurrence(existing: Expense, uid: string): Promise<void>
     type: 'saved',
     expense: { ...existing, status: 'pending', updatedBy: uid, updatedAt: new Date(), pendingSync: true },
   })
-  return write
+  return track({ kind: 'expense', action: 'update', id: existing.id, name: existing.title, fields: { status: 'pending' } }, write)
 }
 
 /** "Salta": this occurrence won't come (never counted anywhere). */
@@ -183,5 +184,5 @@ export function skipOccurrence(existing: Expense, uid: string): Promise<void> {
     type: 'saved',
     expense: { ...existing, status: 'skipped', updatedBy: uid, updatedAt: new Date(), pendingSync: true },
   })
-  return write
+  return track({ kind: 'expense', action: 'update', id: existing.id, name: existing.title, fields: { status: 'skipped' } }, write)
 }

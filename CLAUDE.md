@@ -61,6 +61,13 @@ forma di `Expense` alzare `FORMAT` in `src/history/store.ts`; chi modifica molte
 resta lo stesso oggetto: le righe degli elenchi sono `memo` e contano su questo. Per aprire una spesa da una lista
 `useOpenExpense()`, non `useExpenseSheet()`. I limiti di peso e di righe disegnate sono in `tests/e2e/speed.spec.ts`.
 
+**Ogni scrittura si segue**: le promesse di `setDoc`/`updateDoc`/`deleteDoc`/`batch.commit` in `src/data/` passano da
+`track()` (`src/outbox/track.ts`; per il modulo della spesa `follow()`), altrimenti un rifiuto ad app chiusa non lo sa nessuno.
+Non serve per ciò che si fa solo con la rete e aspettando la risposta (import, ripristino, eliminare una categoria).
+
+**Diario degli errori** (`src/diagnostics/log.ts`): tutto ciò che passa da `console.warn`/`console.error` finisce nel resoconto di
+Altro › Stato dell'app. Nei messaggi niente titoli, nomi o importi; gli oggetti non vengono scritti.
+
 **Foto facoltative**: senza Cloud Storage `photosEnabled` (`src/firebase/config.ts`) è falso. Ogni funzione che usa foto
 deve nascondersi e non bloccare niente.
 

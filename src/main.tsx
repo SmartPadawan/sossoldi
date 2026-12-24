@@ -1,3 +1,5 @@
+// First: whatever goes wrong from here on is written down (Altro › Stato).
+import './diagnostics/log'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { missingConfigKeys } from './firebase/config'

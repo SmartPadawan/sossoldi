@@ -30,13 +30,11 @@ avviso di versione nuova). Manca:
 
 ## Proposte il 23/12
 
-- **Backup automatico su Drive.** Lo script dei report salva ogni settimana una copia completa e tiene le ultime. Oggi il
-  backup è solo manuale e non contiene le regole dell'import.
 - **Andamento delle ricorrenti.** Quanto è aumentata ogni bolletta o abbonamento nel tempo.
 - **iPhone**: provare accesso, pressione lunga e offline; istruzioni nella guida.
 - **Ottimizzazione a tappe** (fatte: storico sul telefono e salvataggi rifiutati; prove nel browser e librerie; avvio e
   fluidità):
-  1. *Dati*: backup automatico; avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
+  1. *Dati* (il backup è fatto): avviso di rifiuto anche per ricorrenti, categorie, auto e modifiche in blocco.
   2. *Diagnosi*: una pagina "Stato" con ultima sincronizzazione, spese in attesa e ultimi errori, da mandare a chi aiuta.
 - **Icone delle categorie in due pezzi.** Il catalogo pesa 60 kB e si scarica al primo avvio, dopo l'app. Dividerlo
   servirebbe solo a chi usa le icone di partenza: rimandato, il guadagno è piccolo.

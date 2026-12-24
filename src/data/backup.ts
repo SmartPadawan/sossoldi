@@ -1,28 +1,21 @@
-import { getDocs, type QuerySnapshot } from 'firebase/firestore'
+import { collection, getDocs, type QuerySnapshot } from 'firebase/firestore'
+import { BACKUP_COLLECTIONS, type BackupCollection } from '../backup/format'
+import { db } from '../firebase/app'
 import { toJson } from './json'
-import { balancesCol, carsCol, categoriesCol, eventsCol, expensesCol, membersCol, recurringCol, shortcutsCol } from './refs'
+import { householdPath } from './refs'
 
 /**
- * "Esporta tutto in JSON": every document of the household, as plain JSON
+ * "Scarica il file": every document of the household, as plain JSON
  * (timestamps as ISO strings), to keep as a safety net. One read per document.
  */
 
-export interface Backup {
+export type Backup = {
   app: 'sossoldi'
   version: 1
   exportedAt: string
   /** true when read from this phone's cache (offline): it may be incomplete. */
   fromCache: boolean
-  categories: Record<string, unknown>[]
-  expenses: Record<string, unknown>[]
-  recurring: Record<string, unknown>[]
-  members: Record<string, unknown>[]
-  events: Record<string, unknown>[]
-  /** Came later: older backups don't have them. */
-  shortcuts: Record<string, unknown>[]
-  balances: Record<string, unknown>[]
-  cars: Record<string, unknown>[]
-}
+} & Record<BackupCollection, Record<string, unknown>[]>
 
 function rows(snap: QuerySnapshot): Record<string, unknown>[] {
   return snap.docs
@@ -31,29 +24,17 @@ function rows(snap: QuerySnapshot): Record<string, unknown>[] {
 }
 
 export async function buildBackup(now: Date = new Date()): Promise<Backup> {
-  const [categories, expenses, recurring, members, events, shortcuts, balances, cars] = await Promise.all([
-    getDocs(categoriesCol()),
-    getDocs(expensesCol()),
-    getDocs(recurringCol()),
-    getDocs(membersCol()),
-    getDocs(eventsCol()),
-    getDocs(shortcutsCol()),
-    getDocs(balancesCol()),
-    getDocs(carsCol()),
-  ])
+  const snaps = await Promise.all(BACKUP_COLLECTIONS.map((name) => getDocs(collection(db, householdPath(), name))))
+  const content = Object.fromEntries(BACKUP_COLLECTIONS.map((name, i) => [name, rows(snaps[i])])) as Record<
+    BackupCollection,
+    Record<string, unknown>[]
+  >
   return {
     app: 'sossoldi',
     version: 1,
     exportedAt: now.toISOString(),
-    fromCache: [categories, expenses, recurring, members, events, shortcuts, balances, cars].some((s) => s.metadata.fromCache),
-    categories: rows(categories),
-    expenses: rows(expenses),
-    recurring: rows(recurring),
-    members: rows(members),
-    events: rows(events),
-    shortcuts: rows(shortcuts),
-    balances: rows(balances),
-    cars: rows(cars),
+    fromCache: snaps.some((s) => s.metadata.fromCache),
+    ...content,
   }
 }
 

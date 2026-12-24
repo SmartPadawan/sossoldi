@@ -36,7 +36,7 @@ const category = {
   ...stamps,
 }
 
-function backup(rows: { expenses?: unknown[]; categories?: unknown[]; shortcuts?: unknown[]; balances?: unknown[]; cars?: unknown[] }) {
+function backup(rows: { expenses?: unknown[]; categories?: unknown[]; shortcuts?: unknown[]; balances?: unknown[]; cars?: unknown[]; importRules?: unknown[] }) {
   return JSON.stringify({
     app: 'sossoldi',
     version: 1,
@@ -49,6 +49,7 @@ function backup(rows: { expenses?: unknown[]; categories?: unknown[]; shortcuts?
     events: [],
     ...(rows.shortcuts ? { shortcuts: rows.shortcuts } : {}),
     ...(rows.cars ? { cars: rows.cars } : {}),
+    ...(rows.importRules ? { importRules: rows.importRules } : {}),
     ...(rows.balances ? { balances: rows.balances } : {}),
   })
 }
@@ -60,6 +61,7 @@ function db(rows: Partial<Record<RestoreKind, Record<string, unknown>[]>> = {}) 
     categories: map(rows.categories),
     events: map(rows.events),
     cars: map(rows.cars),
+    importRules: map(rows.importRules),
     recurring: map(rows.recurring),
     shortcuts: map(rows.shortcuts),
     balances: map(rows.balances),
@@ -173,5 +175,25 @@ describe('restore from backup', () => {
     expect(plan.ops[0]).toMatchObject({ kind: 'balances', id: '2026', type: 'create' })
     expect(plan.ops[0].data).toMatchObject({ year: 2026, createdBy: 'anna' })
     expect(plan.ops[0].data).not.toHaveProperty('updatedAt')
+  })
+
+  it('brings back the import rules, from backups that have them', () => {
+    const rule = { id: 'bar', key: 'bar', categoryId: 'alimentari', subcategoryId: null, title: 'Bar' }
+    const stamps = { updatedBy: 'anna', updatedAt: '2026-09-10T00:00:00.000Z' }
+    const file = parseBackup(backup({ importRules: [{ ...rule, ...stamps }, { id: 'x', key: 'x' }] }))
+    const members = new Set(['anna'])
+    const plan = planRestore(file, db(), members, 'anna')
+    // No stamps, no author: the rules of the database refuse them.
+    expect(plan.ops).toEqual([
+      {
+        kind: 'importRules',
+        id: 'bar',
+        type: 'create',
+        data: { key: 'bar', categoryId: 'alimentari', subcategoryId: null, title: 'Bar' },
+      },
+    ])
+    expect(plan.invalid).toBe(1)
+    expect(planRestore(file, db({ importRules: [{ ...rule, updatedBy: 'marco' }] }), members, 'anna').unchanged).toBe(1)
+    expect(parseBackup(backup({})).importRules).toEqual([])
   })
 })

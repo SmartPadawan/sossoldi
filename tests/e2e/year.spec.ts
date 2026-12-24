@@ -19,17 +19,33 @@ test('a gennaio la Home racconta l’anno finito, e la pagina resta in Analisi',
   const y = Number(day().slice(0, 4))
   const at = new Date()
   await house.write('events', {
-    mare: { name: 'Al mare', closed: true, archived: false, createdBy: 'x', createdAt: at, updatedBy: 'x', updatedAt: at },
+    mare: {
+      name: 'Al mare',
+      closed: true,
+      archived: false,
+      createdBy: 'x',
+      createdAt: at,
+      updatedBy: 'x',
+      updatedAt: at,
+    },
   })
   await house.write('expenses', {
     ...year(y - 1, 100_00),
     ...year(y, 110_00),
-    viaggio: expenseDoc({ title: 'Traghetto', date: `${y}-07-20`, categoryId: 'trasporti', eventId: 'mare', amountCents: 300_00 }),
+    viaggio: expenseDoc({
+      title: 'Traghetto',
+      date: `${y}-07-20`,
+      categoryId: 'trasporti',
+      eventId: 'mare',
+      amountCents: 300_00,
+    }),
   })
   const anna = await phone(house.anna)
   const card = anna.page.getByRole('region', { name: `Com’è andato il ${y}` })
   await expect(card).toHaveCount(day().slice(5, 7) === '01' ? 1 : 0)
 
+  // With the app closed: Playwright's clock starts from 1970 for a moment, and Firestore would notice.
+  await anna.page.goto('about:blank')
   await anna.page.clock.setSystemTime(new Date(`${y + 1}-01-12T10:00:00+01:00`))
   await anna.goto('/')
   await expect(card.getByText(/^1\.730,00/)).toBeVisible()

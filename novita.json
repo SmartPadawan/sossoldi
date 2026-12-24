@@ -1,5 +1,16 @@
 [
   {
+    "numero": 6,
+    "data": "2026-12-24",
+    "titolo": "Il backup come vuoi tu",
+    "punti": [
+      "Altro › Backup e ripristino: scegli se tenere una copia automatica su Drive ogni settimana, un file da scaricare, o tutte e due.",
+      "Per il file c'è un promemoria in Home, ogni quanto vuoi tu. Vale per tutta la casa: basta che lo scarichi uno.",
+      "Nel backup ora ci sono anche le regole dell'import."
+    ],
+    "azione": "Per la copia automatica: aggiorna lo script in Altro › Report su Drive, poi attivala in Altro › Backup e ripristino."
+  },
+  {
     "numero": 5,
     "data": "2026-12-23",
     "titolo": "Più veloce",

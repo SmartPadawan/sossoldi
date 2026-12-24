@@ -529,6 +529,25 @@ service cloud.firestore {
         allow delete: if isMember(householdId);
       }
 
+      // ---- settings/backup ---------------------------------------------------
+      // How the house wants its backups (Altro › Backup e ripristino). Apps
+      // Script reads `drive`.
+      match /settings/backup {
+        function isValidBackup(d) {
+          return d.keys().hasOnly(['drive', 'reminderDays', 'reminderSince', 'lastManualAt', 'updatedBy', 'updatedAt'])
+            && d.keys().hasAll(['drive', 'reminderDays', 'reminderSince', 'lastManualAt', 'updatedBy', 'updatedAt'])
+            && d.drive is bool
+            && (d.reminderDays == null || (d.reminderDays is int && d.reminderDays >= 1 && d.reminderDays <= 365))
+            && (d.reminderSince == null || (d.reminderSince is timestamp && d.reminderSince <= request.time))
+            && (d.lastManualAt == null || (d.lastManualAt is timestamp && d.lastManualAt <= request.time))
+            && d.updatedBy == request.auth.uid
+            && d.updatedAt == request.time;
+        }
+
+        allow read: if isMember(householdId);
+        allow create, update: if isMember(householdId) && isValidBackup(request.resource.data);
+      }
+
       // ---- meta/{docId} ----------------------------------------------------
       // Written only by Apps Script (bypasses rules). Read-only for the app.
       match /meta/{docId} {

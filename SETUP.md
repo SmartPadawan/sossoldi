@@ -556,7 +556,8 @@ Uno script di **Google Apps Script** gira da solo con il tuo account Google:
   completi anche se nessuno ha aperto l'app;
 - **il 1° di ogni mese verso le 3** crea su Drive il report del mese precedente (Google Fogli) e copia le foto degli
   scontrini;
-- **il 1° gennaio** crea anche il report annuale dell'anno precedente.
+- **il 1° gennaio** crea anche il report annuale dell'anno precedente;
+- **una volta a settimana**, se lo hai scelto nell'app, salva una copia completa dei dati (passo 20).
 
 Lo script lavora **per ogni casa** (passo 22) che è già stata aperta nell'app. Su Drive trovi:
 
@@ -567,6 +568,7 @@ So'ssoldi – Report/               (la vostra casa)
     So'ssoldi 2026 – Annuale      (creato il 1° gennaio 2027)
     Scontrini/
       2026-09/                    (copie delle foto: fanno anche da backup)
+  Backup/                         (se attivo: le copie settimanali dei dati)
 So'ssoldi – Report (amici)/       (un'altra casa: condivisa in sola lettura con i suoi account)
   2026/
     ...
@@ -685,17 +687,37 @@ Storage solo le foto del mese (una volta sola): dentro le quote gratuite di Fire
 ## 20. Backup dei dati
 
 I dati stanno su Firestore, che Google replica già su più data center; i report mensili su Drive sono una seconda
-copia leggibile. In più, dall'app puoi scaricare **tutto** in un file:
+copia leggibile. Il backup serve soprattutto contro gli errori: una spesa eliminata per sbaglio, un import da rifare.
+In **Altro → Backup e ripristino** scegli come tenerlo, in un modo o in tutti e due. La scelta vale per tutta la casa.
 
-1. **Altro → Backup → Esporta tutto in JSON**.
-2. Il telefono salva `sossoldi-backup-AAAA-MM-GG.json` nei **Download**: categorie, spese (anche quelle da
-   confermare e saltate), spese ricorrenti e profili.
-3. Tienilo da parte (per esempio caricalo nella cartella **So'ssoldi – Report** su Drive).
+### Automatico, su Drive
 
-Se compare "Senza rete ho esportato quello che c'è su questo telefono", rifallo con la rete: offline il file
-contiene solo i dati già presenti sul telefono. Le foto degli scontrini non sono nel file: le copie sono su Drive
-(passo 19). Per rimettere i dati di un file: **Altro → Backup e ripristino →
-Ripristina da un backup**.
+1. Serve lo script dei report (passo 19). Se l'app dice che lo script installato non sa ancora fare i backup, aggiornalo
+   (passo 19.6).
+2. Attiva **Una copia ogni settimana**. La prima arriva entro il mattino dopo.
+3. Per averla subito: nell'editor di Apps Script scegli la funzione **eseguiBackup** e premi **Esegui**.
+
+Le copie sono in **So'ssoldi – Report → Backup**: restano le ultime 8, più l'ultima di ogni mese per un anno; le altre
+finiscono nel Cestino di Drive. Se qualcosa va storto arriva un'email, e l'app avvisa se l'ultima copia è vecchia. Per le
+altre case (passo 22) le copie stanno nel Drive di chi gestisce l'app, nella cartella condivisa con loro.
+
+### In un file, a mano
+
+1. Tocca **Scarica il file**: il telefono salva `sossoldi-backup-AAAA-MM-GG.json` nei **Download**.
+2. Tienilo dove preferisci (computer, chiavetta, un altro cloud).
+3. Se vuoi un promemoria, attiva **Ricordamelo** e scegli ogni quanto: a settimana, al mese, ogni 3 mesi o ogni tot
+   giorni. L'avviso compare in Home a tutti e due, finché uno non scarica il file.
+
+Se compare "Senza rete ho esportato quello che c'è su questo telefono", rifallo con la rete: offline il file contiene solo
+i dati già presenti sul telefono, e per il promemoria non conta.
+
+### Cosa contiene, e come si rimette
+
+Categorie, spese (anche quelle da confermare e saltate), ricorrenti, eventi, scorciatoie, saldi, auto, regole dell'import e
+profili. Le foto degli scontrini non ci sono: le copie sono su Drive (passo 19).
+
+Per rimettere i dati: **Altro → Backup e ripristino → Ripristina da un backup** e scegli il file, scaricato o preso da
+Drive. Torna quello che manca o è cambiato; quello aggiunto dopo resta.
 
 Il backup legge una volta ogni documento: con qualche migliaio di spese resta dentro la quota gratuita giornaliera.
 
@@ -708,7 +730,7 @@ Il backup legge una volta ogni documento: con qualche migliaio di spese resta de
 | Se compare un pallino su **Altro** | c'è una versione nuova: passo 23 |
 | Se in **Report su Drive** c'è scritto "C'è uno script nuovo" | passo 19.6 |
 | Il 1° del mese | arriva il report su Drive; se c'è un problema ti arriva un'email |
-| Ogni tanto (per esempio ogni tre mesi) | **Esporta tutto in JSON** (passo 20) |
+| Ogni tanto, se non hai attivato la copia su Drive | **Scarica il file** del backup (passo 20): l'app può ricordartelo |
 | Se arriva l'email dell'avviso di budget (passo 3.2) | guarda in **Fatturazione** → **Report** cosa la causa (passo 14) |
 | Per aggiungere una persona o cambiare email | passo 12 |
 | Per far usare l'app a un'altra famiglia | passo 22, oppure mandale il link di questa guida |

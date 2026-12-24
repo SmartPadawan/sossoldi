@@ -9,6 +9,8 @@ export const reports = {
   // Report folder of each house after the owner's one (shared with its accounts).
   houseRootFolder: '{radice} ({casa})',
   receiptsFolder: 'Scontrini',
+  backupFolder: 'Backup',
+  noBackupWanted: 'Nessuna casa ha scelto il backup su Drive: si attiva nell’app, in Altro › Backup e ripristino.',
   monthlyName: 'So’ssoldi {anno}-{mm} {mese}',
   yearlyName: 'So’ssoldi {anno} – Annuale',
   sheets: {
@@ -132,5 +134,6 @@ export const reports = {
     daily: 'generazione delle spese ricorrenti',
     monthly: 'report mensile',
     yearly: 'report annuale',
+    backup: 'backup settimanale',
   },
 } as const

@@ -25,9 +25,12 @@ const metaSchema = z.object({
   scriptVersion: z.string().optional(),
   monthly: reportSchema.nullable().optional(),
   yearly: reportSchema.nullable().optional(),
+  /** The installed script knows how to make backups. */
+  canBackup: z.boolean().optional(),
+  backup: z.object({ at: timestampLike, url: z.string(), expenses: z.number() }).nullable().optional(),
   recurring: z.object({ ranAt: timestampLike }).nullable().optional(),
   lastError: z
-    .object({ job: z.enum(['daily', 'monthly', 'yearly']), message: z.string(), at: timestampLike })
+    .object({ job: z.enum(['daily', 'monthly', 'yearly', 'backup']), message: z.string(), at: timestampLike })
     .nullable()
     .optional(),
 })
@@ -47,7 +50,10 @@ export interface ReportsStatus {
   monthly: ReportLink | null
   yearly: ReportLink | null
   recurringAt: Date | null
-  lastError: { job: 'daily' | 'monthly' | 'yearly'; message: string; at: Date } | null
+  canBackup: boolean
+  /** The last copy on Drive. */
+  backup: { at: Date; url: string; expenses: number } | null
+  lastError: { job: 'daily' | 'monthly' | 'yearly' | 'backup'; message: string; at: Date } | null
   fromCache: boolean
 }
 
@@ -77,6 +83,8 @@ export async function loadReportsStatus(): Promise<ReportsStatus | null> {
     scriptVersion: d.scriptVersion ?? null,
     monthly: link(d.monthly),
     yearly: link(d.yearly),
+    canBackup: d.canBackup ?? false,
+    backup: d.backup ? { ...d.backup, at: d.backup.at.toDate() } : null,
     recurringAt: d.recurring?.ranAt.toDate() ?? null,
     lastError: d.lastError ? { ...d.lastError, at: d.lastError.at.toDate() } : null,
     fromCache: snap.metadata.fromCache,

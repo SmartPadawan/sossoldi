@@ -614,6 +614,46 @@ describe('balances', () => {
   })
 })
 
+describe('settings/backup', () => {
+  const settings = (uid: string, overrides: Record<string, unknown> = {}) => ({
+    drive: true,
+    reminderDays: 30,
+    reminderSince: serverTimestamp(),
+    lastManualAt: null,
+    updatedBy: uid,
+    updatedAt: serverTimestamp(),
+    ...overrides,
+  })
+
+  it('lets both members choose, each changing only a part', async () => {
+    const anna = doc(db(member(env, ANNA)), `${CASA}/settings/backup`)
+    await assertSucceeds(setDoc(anna, settings(ANNA.uid)))
+    const marco = doc(db(member(env, MARCO)), `${CASA}/settings/backup`)
+    const stamps = { updatedBy: MARCO.uid, updatedAt: serverTimestamp() }
+    await assertSucceeds(setDoc(marco, { lastManualAt: serverTimestamp(), ...stamps }, { merge: true }))
+    await assertSucceeds(setDoc(marco, { reminderDays: null, reminderSince: null, ...stamps }, { merge: true }))
+    await assertSucceeds(getDoc(anna))
+    await assertFails(deleteDoc(marco))
+  })
+
+  it('rejects odd values, other documents and strangers', async () => {
+    const anna = db(member(env, ANNA))
+    const bad = (overrides: Record<string, unknown>) =>
+      assertFails(setDoc(doc(anna, `${CASA}/settings/backup`), settings(ANNA.uid, overrides)))
+    await bad({ drive: 'sì' })
+    await bad({ reminderDays: 0 })
+    await bad({ reminderDays: 366 })
+    await bad({ reminderDays: 1.5 })
+    await bad({ lastManualAt: Timestamp.fromMillis(Date.now() + 86_400_000) })
+    await bad({ updatedBy: MARCO.uid })
+    await bad({ other: 1 })
+    await assertFails(setDoc(doc(anna, `${CASA}/settings/altro`), settings(ANNA.uid)))
+    const stranger = db(member(env, STRANGER))
+    await assertFails(getDoc(doc(stranger, `${CASA}/settings/backup`)))
+    await assertFails(setDoc(doc(stranger, `${CASA}/settings/backup`), settings(STRANGER.uid)))
+  })
+})
+
 describe('categories', () => {
   it('accepts the initial seed written by the app in one batch', async () => {
     const anna = db(member(env, ANNA))

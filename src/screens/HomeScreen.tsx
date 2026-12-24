@@ -2,6 +2,7 @@ import { WalletIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../auth/auth-context'
 import { BalancesReminderCard } from '../balance/BalancesReminderCard'
+import { BackupReminderCard } from '../backup/BackupReminderCard'
 import { BudgetBars } from '../budget/BudgetBars'
 import { CarDeadlinesCard } from '../cars/CarDeadlinesCard'
 import { Avatar } from '../components/Avatar'
@@ -129,6 +130,8 @@ export function HomeScreen() {
       <MonthRecapCard />
 
       <BalancesReminderCard />
+
+      <BackupReminderCard />
 
       <DueCard />
 

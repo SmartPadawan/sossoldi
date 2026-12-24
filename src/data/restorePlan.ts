@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   balancesDocSchema,
   carDocSchema,
@@ -19,10 +20,19 @@ import {
  * Members (profiles) are not restored: each person edits only their own.
  */
 
-export type RestoreKind = 'categories' | 'events' | 'recurring' | 'shortcuts' | 'balances' | 'cars' | 'expenses'
+export type RestoreKind = 'categories' | 'events' | 'recurring' | 'shortcuts' | 'balances' | 'cars' | 'importRules' | 'expenses'
 
 /** Categories first: expenses and recurring point at them. */
-export const RESTORE_ORDER: readonly RestoreKind[] = ['categories', 'events', 'recurring', 'shortcuts', 'balances', 'cars', 'expenses']
+export const RESTORE_ORDER: readonly RestoreKind[] = [
+  'categories',
+  'events',
+  'recurring',
+  'shortcuts',
+  'balances',
+  'cars',
+  'importRules',
+  'expenses',
+]
 
 type Row = Record<string, unknown>
 
@@ -49,16 +59,17 @@ export interface BackupFile {
   categories: Row[]
   events: Row[]
   recurring: Row[]
-  /** Empty for backups made before shortcuts, balances and cars existed. */
+  /** Empty for backups made before shortcuts, balances, cars and import rules were in the file. */
   shortcuts: Row[]
   balances: Row[]
   cars: Row[]
+  importRules: Row[]
   expenses: Row[]
 }
 
 export class NotABackupError extends Error {}
 
-/** Checks that the text is a So'ssoldi backup ("Esporta tutto in JSON"). */
+/** Checks that the text is a So'ssoldi backup (downloaded from the app, or a copy from Drive). */
 export function parseBackup(text: string): BackupFile {
   let value: unknown
   try {
@@ -78,11 +89,19 @@ export function parseBackup(text: string): BackupFile {
     shortcuts: rows('shortcuts'),
     balances: rows('balances'),
     cars: rows('cars'),
+    importRules: rows('importRules'),
     expenses: rows('expenses'),
   }
 }
 
 // ---- Content of a document, from the file or from the database --------------
+
+const importRuleSchema = z.object({
+  key: z.string().min(1).max(100),
+  categoryId: z.string().min(1),
+  subcategoryId: z.string().nullable(),
+  title: z.string().min(1).max(40),
+})
 
 const STAMPS = ['createdAt', 'updatedAt', 'updatedBy'] as const
 
@@ -168,6 +187,10 @@ export function contentOf(kind: RestoreKind, json: Row): Row | null {
     case 'cars': {
       const p = carDocSchema.safeParse(row)
       return p.success ? mapPhotos(withoutStamps({ ...p.data, deadlines: p.data.deadlines ?? null }), isoOf) : null
+    }
+    case 'importRules': {
+      const p = importRuleSchema.safeParse(row)
+      return p.success ? p.data : null
     }
     case 'expenses': {
       const p = expenseDocSchema.safeParse(row)

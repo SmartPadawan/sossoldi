@@ -1,8 +1,9 @@
 import { BALANCE_START_YEAR } from '../../src/balance/bilancio'
 import { fill } from '../../src/copy/it'
 import { reports } from '../../src/copy/reports'
+import { backupContent, saveBackup, wantsBackup } from './backup'
 import { currentHouse, household, scriptVersion, setHousehold, type House } from './config'
-import { copyReceipts, rootFolder, spreadsheetIn, yearFolder } from './drive'
+import { backupFolder, copyReceipts, rootFolder, spreadsheetIn, yearFolder } from './drive'
 import type { Firestore } from './firestore'
 import { firestore, myEmail, todayRome } from './gas'
 import { toBalances, toCategory, toEvent, toExpense, toMember, type Expense } from './model'
@@ -24,7 +25,7 @@ import { Timestamp, type Plain } from './values'
 /**
  * Entry points (exposed as top-level functions by scripts/build-apps-script.mjs):
  * dailyJob, monthlyJob, runMonthlyReport, runYearlyReport, recuperaReport,
- * installaTrigger, verificaAccesso.
+ * eseguiBackup, installaTrigger, verificaAccesso.
  */
 
 type Job = keyof typeof reports.jobs
@@ -100,7 +101,14 @@ function run<T>(job: Job, work: (fs: Firestore) => T): T | undefined {
   const fs = firestore()
   try {
     const result = work(fs)
-    fs.merge(meta(), { lastError: null, scriptVersion: scriptVersion(), updatedAt: now() })
+    // Only its own error: another job's stays until that one works again.
+    const lastError = fs.get(meta())?.data.lastError as { job?: Plain } | null | undefined
+    fs.merge(meta(), {
+      ...(lastError?.job === job ? { lastError: null } : {}),
+      canBackup: true,
+      scriptVersion: scriptVersion(),
+      updatedAt: now(),
+    })
     return result
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -222,6 +230,20 @@ function yearly(fs: Firestore, year: number) {
   return spreadsheet.getUrl()
 }
 
+/** The weekly copy on Drive, for the houses that asked for it (Altro › Backup e ripristino). */
+function backup(fs: Firestore, force: boolean): string {
+  const today = todayRome()
+  if (!wantsBackup(fs, household(), today, force)) return ''
+  const content = backupContent(fs, household(), new Date())
+  const url = saveBackup(backupFolder(), today, content)
+  fs.merge(meta(), {
+    backup: { at: now(), day: today, url, expenses: content.expenses },
+    folderUrl: rootFolder().getUrl(),
+  })
+  console.log(`${currentHouse().id} – backup di ${content.expenses} spese: ${url}`)
+  return url
+}
+
 function lastMonth(): { year: number; month: number } {
   const today = todayRome()
   return previousMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)))
@@ -244,11 +266,12 @@ function refreshBilancio(fs: Firestore) {
 
 // ---- Entry points -------------------------------------------------------------
 
-/** Every day at dawn, for every house: occurrences of recurring expenses due by today, then last year's report if its balances changed. */
+/** Every day at dawn, for every house: occurrences of recurring expenses due by today, then last year's report if its balances changed, then the weekly backup. */
 export function dailyJob(): void {
   eachHouse(() => {
     run('daily', generateToday)
     run('yearly', refreshBilancio)
+    run('backup', (fs) => backup(fs, false))
   })
 }
 
@@ -298,12 +321,19 @@ export function recuperaReport(): string {
   throw new Error('Imposta la proprietà PERIODO_DA_RECUPERARE a "AAAA-MM" (un mese) o "AAAA" (un anno).')
 }
 
+/** A backup right now, without waiting a week: only for the houses that chose Drive. */
+export function eseguiBackup(): string {
+  const urls = byHand('backup', (fs) => backup(fs, true))
+  if (!urls.trim()) console.log(reports.noBackupWanted)
+  return urls
+}
+
 /** Run once: installs (again) the scheduled triggers. */
 export function installaTrigger(): void {
   for (const trigger of ScriptApp.getProjectTriggers()) ScriptApp.deleteTrigger(trigger)
   ScriptApp.newTrigger('dailyJob').timeBased().everyDays(1).atHour(5).inTimezone('Europe/Rome').create()
   ScriptApp.newTrigger('monthlyJob').timeBased().onMonthDay(1).atHour(3).inTimezone('Europe/Rome').create()
-  console.log('Trigger installati: ogni giorno alle 5 (ricorrenti), il 1° del mese alle 3 (report).')
+  console.log('Trigger installati: ogni giorno alle 5 (ricorrenti e backup), il 1° del mese alle 3 (report).')
 }
 
 /** Checks the access to Firestore, Storage and Drive for every house, and writes what it finds to the log. */
@@ -332,5 +362,5 @@ function checkHouse(fs: Firestore): void {
     console.log(`${house} – nessuno scontrino questo mese: Storage non provato.`)
   }
   console.log(`${house} – Drive OK: ${rootFolder().getUrl()}`)
-  fs.merge(meta(), { folderUrl: rootFolder().getUrl(), scriptVersion: scriptVersion(), updatedAt: now() })
+  fs.merge(meta(), { folderUrl: rootFolder().getUrl(), canBackup: true, scriptVersion: scriptVersion(), updatedAt: now() })
 }

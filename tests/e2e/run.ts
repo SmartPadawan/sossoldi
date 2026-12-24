@@ -14,16 +14,20 @@ function run(command: string, args: string[], env: Record<string, string> = {}) 
 const rules = (file: string) => rulesWithHouses(readFileSync(file, 'utf8'), E2E_HOUSES)
 
 /**
- * A house with the document meta/e2eRefuse has its expenses refused, to test
+ * A house with the document meta/e2eRefuse has its writes refused, to test
  * what happens when the server says no.
  */
+const REFUSABLE = ['expenses/{expenseId}', 'categories/{categoryId}', 'events/{eventId}']
+
 function refusable(source: string): string {
-  const start = source.indexOf('match /expenses/{expenseId} {')
-  const end = source.indexOf('\n      match /', start)
-  if (start < 0 || end < 0) throw new Error('match /expenses not found in firestore.rules')
   const asked = 'exists(/databases/$(database)/documents/households/$(householdId)/meta/e2eRefuse)'
-  const block = source.slice(start, end).replace(/allow (create|update): if /g, `allow $1: if !${asked} && `)
-  return source.slice(0, start) + block + source.slice(end)
+  return REFUSABLE.reduce((text, path) => {
+    const start = text.indexOf(`match /${path} {`)
+    const end = text.indexOf('\n      match /', start)
+    if (start < 0 || end < 0) throw new Error(`match /${path} not found in firestore.rules`)
+    const block = text.slice(start, end).replace(/allow (create|update): if /g, `allow $1: if !${asked} && `)
+    return text.slice(0, start) + block + text.slice(end)
+  }, source)
 }
 
 mkdirSync('.e2e', { recursive: true })

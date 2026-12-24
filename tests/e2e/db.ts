@@ -111,8 +111,8 @@ export class House {
     await call(this.root, 'DELETE')
   }
 
-  /** The server refuses every new or edited expense while this is on (see run.ts). */
-  async refuseExpenses(on: boolean): Promise<void> {
+  /** The server refuses new and edited expenses, categories and events while this is on (see run.ts). */
+  async refuseWrites(on: boolean): Promise<void> {
     if (on) await this.write('meta', { e2eRefuse: { on: true } })
     else await this.remove('meta', 'e2eRefuse')
   }

@@ -258,3 +258,24 @@ test('il backup su Drive dice com’è andata l’ultima copia, o cosa manca', a
   await anna.goto('/altro/backup')
   await expect(main.getByRole('alert')).toBeVisible()
 })
+
+test('lo stato dell’app: tutto a posto, senza rete, e un resoconto senza dati personali', async ({ house, phone }) => {
+  await house.write('expenses', { a: expenseDoc({ title: 'Cena segreta', date: day(-300), amountCents: 98_765 }) })
+  const anna = await phone(house.anna)
+  await anna.goto('/altro/stato')
+  const main = anna.page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'Tutto a posto' })).toBeVisible()
+  await expect(main.getByText('collegato adesso')).toBeVisible({ timeout: 20_000 })
+
+  await anna.page.getByRole('button', { name: 'Riscarica le spese passate' }).click()
+  await expect(anna.page.getByText('Fatto: 1 spese')).toBeVisible()
+
+  await main.getByText('Guarda cosa contiene').click()
+  const report = await main.locator('pre').innerText()
+  expect(report).toContain('Storico: 1 spese, completo')
+  for (const secret of ['Cena', '98', house.anna, house.anna.split('@')[0]]) expect(report).not.toContain(secret)
+
+  await anna.offline(true)
+  await expect(main.getByText('Sei senza rete')).toBeVisible()
+  await expect(main.getByText(/^ultimo contatto/)).toBeVisible()
+})

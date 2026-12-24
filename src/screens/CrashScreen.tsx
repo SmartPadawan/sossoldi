@@ -3,6 +3,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useRouteError } from 'react-router'
 import { Button } from '../components/Button'
 import { copy, pick } from '../copy/it'
+import { CopyReportButton } from '../diagnostics/CopyReportButton'
 import styles from './Gate.module.css'
 
 /** Shown instead of a blank page when something breaks. Saved data is safe in Firestore. */
@@ -21,6 +22,7 @@ export function CrashScreen({ inRouter = false }: { inRouter?: boolean }) {
             {copy.errors.goHome}
           </Button>
         )}
+        <CopyReportButton />
       </div>
     </main>
   )

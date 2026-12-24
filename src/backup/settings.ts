@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { householdPath } from '../data/refs'
 import { db } from '../firebase/app'
+import { track } from '../outbox/track'
 
 /**
  * How the house wants its backups (households/{id}/settings/backup), chosen in
@@ -77,11 +78,14 @@ type Change = Partial<Record<keyof BackupSettings, boolean | number | null | Fie
 function write(current: BackupSettings, change: Change, uid: string): Promise<void> {
   const everything = { ...current, ...change }
   const first = current === NO_BACKUP
-  return setDoc(
+  const write = setDoc(
     settingsRef(),
     { ...(first ? everything : change), updatedBy: uid, updatedAt: serverTimestamp() },
     { merge: true },
   )
+  // The dates are the server's: what can be compared later is the choice.
+  const { drive, reminderDays } = everything
+  return track({ kind: 'backup', action: 'update', id: 'backup', fields: { drive, reminderDays } }, write)
 }
 
 export function setDriveBackup(current: BackupSettings, on: boolean, uid: string): Promise<void> {

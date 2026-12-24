@@ -1,5 +1,6 @@
 import { serverTimestamp, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase/app'
+import { track } from '../outbox/track'
 import { emitExpenseEvent } from './events'
 import { expenseRef } from './refs'
 import type { Expense } from './types'
@@ -24,7 +25,10 @@ export function updateExpenses(expenses: Expense[], change: BulkChange, uid: str
     for (const expense of expenses.slice(i, i + BATCH_SIZE)) {
       batch.update(expenseRef(expense.id), { ...change, updatedBy: uid, updatedAt: serverTimestamp() })
     }
-    commits.push(batch.commit())
+    const part = expenses.slice(i, i + BATCH_SIZE)
+    commits.push(
+      track({ kind: 'expenses', action: 'update', id: part[0].id, count: part.length, fields: change }, batch.commit()),
+    )
   }
   const now = new Date()
   for (const expense of expenses) {

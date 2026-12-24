@@ -14,6 +14,7 @@ import {
 import { db } from '../firebase/app'
 import { historyIsStale } from '../history/store'
 import type { ImportRule } from '../import/plan'
+import { track } from '../outbox/track'
 import { enqueueDelete } from '../receipts/queue'
 import { chunkOperations } from './categoryHelpers'
 import { toExpense } from './convert'
@@ -70,12 +71,16 @@ function ruleDoc(rule: ImportRule, uid: string) {
 /** Altro › Regole dell'import: another category (or title) for a shop. */
 export function saveImportRule(rule: ImportRule, uid: string): Promise<void> {
   const batch = writeBatch(db)
-  batch.set(importRuleRef(ruleId(rule.key)), ruleDoc(rule, uid))
-  return batch.commit()
+  const id = ruleId(rule.key)
+  batch.set(importRuleRef(id), ruleDoc(rule, uid))
+  const fields = { categoryId: rule.categoryId, subcategoryId: rule.subcategoryId, title: rule.title.slice(0, 40) }
+  // Also a new one: its fields tell more than its being there.
+  return track({ kind: 'importRule', action: 'update', id, name: rule.title, fields }, batch.commit())
 }
 
 export function deleteImportRule(key: string): Promise<void> {
-  return deleteDoc(importRuleRef(ruleId(key)))
+  const id = ruleId(key)
+  return track({ kind: 'importRule', action: 'delete', id, name: key }, deleteDoc(importRuleRef(id)))
 }
 
 /** Every expense between two dates, from the server (the duplicate check must be complete). */

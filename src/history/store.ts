@@ -262,6 +262,34 @@ export function requestHistory(): void {
   })
 }
 
+export interface HistoryInfo {
+  count: number
+  complete: boolean
+  /** When it last agreed with the server, since the app was opened (ms; 0 = not yet). */
+  syncedAt: number
+}
+
+/** For Altro › Stato: what this phone keeps of the past expenses. */
+export async function historyInfo(): Promise<HistoryInfo> {
+  await open()
+  return { count: history?.byId.size ?? 0, complete: history?.complete ?? false, syncedAt }
+}
+
+/** Starts over: everything is downloaded again. Fails without the network. */
+export async function downloadHistoryAgain(): Promise<number> {
+  if (!navigator.onLine) throw new Error('Offline')
+  await open()
+  await syncing
+  const fresh = emptyHistory(history?.resetAt)
+  history = fresh
+  syncedAt = 0
+  changed()
+  requestHistory()
+  await syncing
+  if (history !== fresh || !fresh.complete) throw new Error('History not complete')
+  return fresh.byId.size
+}
+
 /** After writes that change many expenses on the server (import, restore, categories). */
 export function historyIsStale(): void {
   syncedAt = 0

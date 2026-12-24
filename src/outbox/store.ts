@@ -6,6 +6,7 @@ import { onExpenseEvent } from '../data/events'
 import { expenseRef, householdId } from '../data/refs'
 import type { Expense } from '../data/types'
 import { refreshExpense, writesSettled } from '../history/store'
+import { checkWrites, leftOver } from './track'
 import {
   arrived,
   confirmed,
@@ -80,10 +81,10 @@ export function isUnsettled(id: string): boolean {
 
 let checking = false
 
-/** At start and back online: did the saves left over from last time arrive? */
+/** At start and back online: did the saves left over from last time arrive? The other writes too. */
 export async function checkOutbox(uid: string): Promise<void> {
   const left = Object.values(load()).filter((e) => e.status === 'sending' && !mine.has(e.token))
-  if (left.length === 0 || checking || !navigator.onLine) return
+  if ((left.length === 0 && leftOver().length === 0) || checking || !navigator.onLine) return
   checking = true
   try {
     // Firestore is sending them again right now: wait for the answers.
@@ -95,6 +96,7 @@ export async function checkOutbox(uid: string): Promise<void> {
       set(ok ? confirmed(load(), id, entry.token) : refused(load(), id, entry.token))
       if (!ok) await refreshExpense(id)
     }
+    await checkWrites()
   } catch (error) {
     console.warn('Outbox not checked, will retry', error)
   } finally {
@@ -105,6 +107,15 @@ export async function checkOutbox(uid: string): Promise<void> {
 onExpenseEvent((event) => {
   if (event.type === 'deleted') forget(event.id)
 })
+
+/** Saves the server hasn't answered yet. */
+export function savesWaiting(): number {
+  return Object.values(load()).filter((e) => e.status === 'sending').length
+}
+
+export function refusedCount(): number {
+  return refusedEntries(load()).length
+}
 
 /** Saves the server refused, to show in Home. */
 export function useRefused(): OutboxEntry[] {

@@ -1,5 +1,15 @@
 [
   {
+    "numero": 7,
+    "data": "2026-12-24",
+    "titolo": "Niente si perde in silenzio",
+    "punti": [
+      "Se il server rifiuta una modifica a ricorrenti, categorie, auto o altro, la Home ti dice quale rifare. Anche se nel frattempo avevi chiuso l'app.",
+      "Altro › Stato dell'app: se è tutto a posto, cosa è in attesa, e un resoconto da mandare a chi ti aiuta, senza dati personali.",
+      "Quando crei un evento, l'app lo apre subito."
+    ]
+  },
+  {
     "numero": 6,
     "data": "2026-12-24",
     "titolo": "Il backup come vuoi tu",

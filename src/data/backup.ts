@@ -38,15 +38,6 @@ export async function buildBackup(now: Date = new Date()): Promise<Backup> {
   }
 }
 
-/** Saves the backup as a .json file (Downloads on Android). */
-export function downloadBackup(backup: Backup, fileName: string): void {
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+export function backupFile(backup: Backup, name: string): File {
+  return new File([JSON.stringify(backup, null, 2)], name, { type: 'application/json' })
 }

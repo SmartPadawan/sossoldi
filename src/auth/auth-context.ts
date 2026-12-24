@@ -13,7 +13,11 @@ export interface AuthContextValue {
   state: AuthState
   signingIn: boolean
   signInError: SignInError | null
+  /** Waiting for Google for a while, on iPhone: the window may be gone without a word. */
+  signInStuck: boolean
   signIn: () => Promise<void>
+  /** Leaves the page for Google's, and comes back. */
+  signInOtherWay: () => Promise<void>
   signOut: () => Promise<void>
   /** Leaves the "not allowed" screen to try another account. */
   resetNotAllowed: () => void

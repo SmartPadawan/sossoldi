@@ -8,13 +8,14 @@
 .sheet {
   position: fixed;
   right: 0;
-  bottom: 0;
+  /* Above the keyboard, where it covers the page: see lib/keyboard.ts. */
+  bottom: var(--keyboard, 0px);
   left: 0;
   z-index: 51;
   display: flex;
   flex-direction: column;
   max-width: var(--app-max-width);
-  height: calc(100dvh - env(safe-area-inset-top) - var(--space-4));
+  height: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top) - var(--space-4));
   margin: 0 auto;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--surface);
@@ -23,7 +24,7 @@
 
 .auto {
   height: auto;
-  max-height: calc(100dvh - env(safe-area-inset-top) - var(--space-12));
+  max-height: calc(var(--visible-height, 100dvh) - env(safe-area-inset-top) - var(--space-12));
   padding-bottom: env(safe-area-inset-bottom);
 }
 

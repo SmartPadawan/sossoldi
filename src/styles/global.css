@@ -53,6 +53,27 @@ select {
   color: inherit;
 }
 
+/* Under 16px an iPhone zooms the page at every tap on a field, and stays zoomed. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+/* iPhone: dates are centered, and as tall as they like. */
+@supports (-webkit-touch-callout: none) {
+  input[type='date'] {
+    appearance: none;
+    min-width: 0;
+    text-align: left;
+  }
+
+  input[type='date']::-webkit-date-and-time-value {
+    min-height: 1.2em;
+    text-align: left;
+  }
+}
+
 button {
   cursor: pointer;
 }

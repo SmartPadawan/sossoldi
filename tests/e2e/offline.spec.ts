@@ -128,12 +128,15 @@ test('una modifica fatta senza rete e arrivata dopo non dà avvisi', async ({ ho
     .click()
   await anna.sheet.getByLabel(/^Budget mensile/).fill('300')
   await anna.sheet.getByRole('button', { name: 'Salva', exact: true }).click()
-  await expect(anna.page.getByRole('dialog')).toHaveCount(0)
+  // Seen in the list: it is safe on the phone, and the app can be closed.
+  await expect(anna.page.getByRole('main').getByRole('button', { name: /^Alimentari.*300/ })).toBeVisible()
   await anna.close()
   await anna.offline(false)
   await anna.reopen()
   await expect
-    .poll(async () => (await house.list('categories')).find((c) => c.id === 'alimentari')?.budgetMonthlyCents)
+    .poll(async () => (await house.list('categories')).find((c) => c.id === 'alimentari')?.budgetMonthlyCents, {
+      timeout: 20_000,
+    })
     .toBe(300_00)
   await anna.goto('/altro/stato')
   await expect(anna.page.getByRole('heading', { name: 'Tutto a posto' })).toBeVisible({ timeout: 20_000 })

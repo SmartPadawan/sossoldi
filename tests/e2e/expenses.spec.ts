@@ -122,10 +122,10 @@ test('una foto grande e girata si salva piccola e dritta', async ({ house, phone
   await anna.sheet.getByLabel('Galleria').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: photo })
   await expect(anna.sheet.getByRole('button', { name: 'Apri lo scontrino a schermo intero' })).toBeVisible()
   await anna.save()
-  // Safari can show WebP but not make it.
+  // WebP where the browser can make it; an iPhone can't, and makes a JPEG.
   await expect
     .poll(async () => (await house.expense('Foto grande'))?.receipt, { timeout: 20_000 })
-    .toMatchObject({ path: expect.stringMatching(browserName === 'webkit' ? /\.jpg$/ : /\.webp$/) })
+    .toMatchObject({ path: expect.stringMatching(browserName === 'webkit' ? /\.(jpg|webp)$/ : /\.webp$/) })
   const receipt = (await house.expense('Foto grande'))?.receipt as { width: number; height: number; sizeBytes: number }
   expect(receipt.height).toBeGreaterThan(receipt.width)
   expect(receipt.height).toBeLessThanOrEqual(1600)

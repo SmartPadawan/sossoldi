@@ -343,6 +343,7 @@ describe('backup', () => {
       shortcuts: empty(),
       balances: empty(),
       cars: empty(),
+      importRules: empty(),
       expenses: empty(),
     }
     const plan = planRestore(file, existing, new Set(['anna']), 'anna')

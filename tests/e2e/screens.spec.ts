@@ -23,7 +23,7 @@ const SCREENS: [path: string, text: string | RegExp][] = [
   ['/altro/importa/storico', /Import fatti/],
   ['/altro/importa/regole', /Regole/],
   ['/altro/report', 'Ancora nessun report'],
-  ['/altro/backup', 'Esporta tutto in JSON'],
+  ['/altro/backup', 'Scarica il file'],
   ['/altro/aspetto', 'Come il telefono'],
   ['/altro/aspetto/animazioni', /Animazioni/],
   ['/altro/novita', 'In questa versione'],
@@ -73,6 +73,16 @@ for (const scheme of ['light', 'dark'] as const) {
         note: '',
         generatedThrough: day(-1),
         ...stamps,
+      },
+    })
+    await house.write('settings', {
+      backup: {
+        drive: true,
+        reminderDays: 10,
+        reminderSince: at,
+        lastManualAt: null,
+        updatedBy: 'someone',
+        updatedAt: at,
       },
     })
     const anna = await phone(house.anna)

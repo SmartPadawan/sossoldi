@@ -59,6 +59,7 @@ const COLLECTIONS = [
   'members',
   'meta',
   'recurring',
+  'settings',
   'shortcuts',
 ]
 
@@ -123,7 +124,8 @@ export class House {
 
 /** A valid expense document, as the app writes it. */
 export function expenseDoc(fields: Fields & { title: string; date: string }): Fields {
-  const at = new Date(`${fields.date}T12:00:00Z`)
+  // Never in the future, whatever the time the tests run: the server's stamps can't be.
+  const at = new Date(Math.min(Date.parse(`${fields.date}T12:00:00Z`), Date.now() - 60_000))
   return {
     amountCents: 1000,
     categoryId: 'alimentari',

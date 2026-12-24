@@ -55,8 +55,9 @@ test('Movimenti disegna solo le prime righe, anche se lo storico arriva prima de
       const request = open(name, version)
       if (name.startsWith('firestore/')) {
         Object.defineProperty(request, 'onsuccess', {
-          set: (then: (event: Event) => void) =>
-            request.addEventListener('success', (event) => setTimeout(() => then.call(request, event), 1000)),
+          set(then: (event: Event) => void) {
+            request.addEventListener('success', (event) => setTimeout(() => then.call(request, event), 1000))
+          },
         })
       }
       return request

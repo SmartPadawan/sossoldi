@@ -24,3 +24,9 @@
 .button {
   align-self: flex-start;
 }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

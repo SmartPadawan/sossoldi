@@ -12,6 +12,8 @@ import {
   expenseRef,
   expensesCol,
   membersCol,
+  importRuleRef,
+  importRulesCol,
   recurringCol,
   recurringRef,
   shortcutRef,
@@ -31,6 +33,7 @@ const collections = {
   shortcuts: shortcutsCol,
   balances: balancesCol,
   cars: carsCol,
+  importRules: importRulesCol,
   expenses: expensesCol,
 }
 
@@ -41,6 +44,7 @@ const refs: Record<RestoreKind, (id: string) => DocumentReference> = {
   shortcuts: shortcutRef,
   balances: (id: string) => balancesRef(Number(id)),
   cars: carRef,
+  importRules: importRuleRef,
   expenses: expenseRef,
 }
 
@@ -79,7 +83,9 @@ export async function restoreBackup(file: BackupFile, uid: string): Promise<Rest
       const data = toFirestore(op.data)
       const ref = refs[op.kind](op.id)
       if (op.type === 'create') {
-        batch.set(ref, { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy: uid })
+        // Import rules have no creation date.
+        const created = op.kind === 'importRules' ? {} : { createdAt: serverTimestamp() }
+        batch.set(ref, { ...data, ...created, updatedAt: serverTimestamp(), updatedBy: uid })
       } else {
         batch.update(ref, { ...data, updatedAt: serverTimestamp(), updatedBy: uid })
       }

@@ -20,6 +20,7 @@ const ENTRY_POINTS = [
   'runMonthlyReport',
   'runYearlyReport',
   'recuperaReport',
+  'eseguiBackup',
   'installaTrigger',
   'verificaAccesso',
 ]

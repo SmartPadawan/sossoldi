@@ -1,6 +1,6 @@
 // So'ssoldi – automatic reports. GENERATED FILE: do not edit here.
 // Source: apps-script/src (npm run build:apps-script). Setup: SETUP.md, "Report su Drive".
-var VERSIONE_SCRIPT = '06b4b231'
+var VERSIONE_SCRIPT = '77f826b2'
 
 var PROGETTO_FIREBASE = ''
 var ARCHIVIO_FOTO = ''
@@ -38,8 +38,7 @@ var SoSsoldi = (function(exports) {
 			savedShare: incomeCents > 0 ? savedCents / incomeCents : null
 		};
 	}
-	//#endregion
-	//#region src/copy/reports.ts
+	// src/copy/reports.ts
 	/**
 	* Texts of the Google Sheets reports written by Apps Script (apps-script/).
 	* Kept apart from it.ts so that editing the app's texts doesn't touch the
@@ -50,6 +49,8 @@ var SoSsoldi = (function(exports) {
 		rootFolder: "So’ssoldi – Report",
 		houseRootFolder: "{radice} ({casa})",
 		receiptsFolder: "Scontrini",
+		backupFolder: "Backup",
+		noBackupWanted: "Nessuna casa ha scelto il backup su Drive: si attiva nell’app, in Altro › Backup e ripristino.",
 		monthlyName: "So’ssoldi {anno}-{mm} {mese}",
 		yearlyName: "So’ssoldi {anno} – Annuale",
 		sheets: {
@@ -164,52 +165,72 @@ var SoSsoldi = (function(exports) {
 		jobs: {
 			daily: "generazione delle spese ricorrenti",
 			monthly: "report mensile",
-			yearly: "report annuale"
+			yearly: "report annuale",
+			backup: "backup settimanale"
 		}
 	};
-	//#endregion
-	//#region src/copy/it.ts
+	// src/copy/it.ts
 	/** Replaces {placeholders} with values: fill('Ciao {nome}', { nome: 'Anna' }). */
 	function fill(template, values) {
 		return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 	}
-	//#endregion
-	//#region apps-script/src/config.ts
-	function scriptVersion() {
-		return VERSIONE_SCRIPT;
-	}
-	function property(name) {
-		var _PropertiesService$ge;
-		return ((_PropertiesService$ge = PropertiesService.getScriptProperties().getProperty(name)) !== null && _PropertiesService$ge !== void 0 ? _PropertiesService$ge : "").trim();
-	}
-	function projectId() {
-		const id = PROGETTO_FIREBASE || property("PROGETTO_FIREBASE");
-		if (!id) throw new Error("Non so su quale progetto Firebase lavorare: copia lo script dall'app (Altro > Report su Drive), che lo scrive da sola.");
-		return id;
-	}
-	function bucket() {
-		return ARCHIVIO_FOTO || property("ARCHIVIO_FOTO") || `${projectId()}.firebasestorage.app`;
-	}
+	// src/backup/format.ts
 	/**
-	* The house being worked on: every job runs once per house (see
-	* eachHouse in main.ts), each in its own households/{id} and Drive folder.
+	* What a backup is, the same for the file downloaded from the app
+	* (data/backup.ts) and for the copies the report script leaves on Drive
+	* (apps-script/src/backup.ts): "Ripristina" reads both. No date library here:
+	* it would end up in the script to paste.
 	*/
-	let current = null;
-	function setHousehold(house) {
-		current = house;
+	/** Collections of a house that end up in the file. */
+	const BACKUP_COLLECTIONS = [
+		"categories",
+		"expenses",
+		"recurring",
+		"members",
+		"events",
+		"shortcuts",
+		"balances",
+		"cars",
+		"importRules"
+	];
+	const PREFIX = "sossoldi-backup-";
+	const SUFFIX = ".json";
+	function backupFileName(day) {
+		return `${PREFIX}${day}${SUFFIX}`;
 	}
-	function currentHouse() {
-		if (!current) throw new Error("No house selected");
-		return current;
+	function dayOf(name) {
+		if (!name.startsWith(PREFIX) || !name.endsWith(SUFFIX)) return null;
+		const day = name.slice(16, -5);
+		return /^\d{4}-\d\d-\d\d$/.test(day) ? day : null;
 	}
-	/** Firestore path of the current house, "households/{id}". */
-	function household() {
-		return `households/${currentHouse().id}`;
+	const KEEP_LATEST = 8;
+	const KEEP_MONTHS = 12;
+	/**
+	* The copies on Drive no longer needed: kept are the latest eight and, for
+	* mistakes noticed late, the last one of each of the latest twelve months.
+	* Names that aren't ours are never returned.
+	*/
+	function backupsToDelete(names) {
+		const ours = names.map((name) => ({
+			name,
+			day: dayOf(name)
+		})).filter((f) => f.day !== null).sort((a, b) => a.day < b.day ? 1 : -1);
+		const keep = new Set(ours.slice(0, KEEP_LATEST).map((f) => f.name));
+		const months = /* @__PURE__ */ new Set();
+		for (const { name, day } of ours) {
+			const month = day.slice(0, 7);
+			if (months.has(month)) continue;
+			if (months.size === KEEP_MONTHS) break;
+			months.add(month);
+			keep.add(name);
+		}
+		return ours.filter((f) => !keep.has(f.name)).map((f) => f.name);
 	}
-	const TIME_ZONE = "Europe/Rome";
-	const GENERALI_ID = "generali";
-	//#endregion
-	//#region apps-script/src/values.ts
+	/** Whether Drive needs a new copy today. */
+	function driveBackupDue(last, today) {
+		return last === null || (Date.parse(today) - Date.parse(last)) / 864e5 >= 7;
+	}
+	// apps-script/src/values.ts
 	/** A timestamp read from Firestore (kept as an ISO string). */
 	var Timestamp = class {
 		constructor(iso) {
@@ -247,8 +268,98 @@ var SoSsoldi = (function(exports) {
 		for (const [key, value] of Object.entries(data)) out[key] = encodeValue(value);
 		return out;
 	}
-	//#endregion
-	//#region apps-script/src/firestore.ts
+	// apps-script/src/backup.ts
+	/**
+	* The weekly copy on Drive (Altro › Backup e ripristino): the same file the
+	* app downloads, so the app can restore it.
+	*/
+	/** As the app writes them: timestamps as ISO strings, to the millisecond. */
+	function toJson(value) {
+		if (value instanceof Timestamp) return new Date(value.iso).toISOString();
+		if (Array.isArray(value)) return value.map(toJson);
+		if (value === null || typeof value !== "object") return value;
+		return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, toJson(v)]));
+	}
+	function backupContent(fs, household, now) {
+		const rows = {};
+		for (const name of BACKUP_COLLECTIONS) rows[name] = fs.list(`${household}/${name}`).map((d) => ({
+			id: d.id,
+			...toJson(d.data)
+		}));
+		if (rows.categories.length === 0) throw new Error("Backup vuoto: non ho letto nessuna categoria.");
+		const backup = {
+			app: "sossoldi",
+			version: 1,
+			exportedAt: now.toISOString(),
+			fromCache: false,
+			...rows
+		};
+		return {
+			text: JSON.stringify(backup),
+			expenses: rows.expenses.length
+		};
+	}
+	/** Whether the house asked for the copies on Drive, and the last one is old enough. */
+	function wantsBackup(fs, household, today, force) {
+		var _fs$get, _fs$get2;
+		if (((_fs$get = fs.get(`${household}/settings/backup`)) === null || _fs$get === void 0 ? void 0 : _fs$get.data.drive) !== true) return false;
+		const last = (_fs$get2 = fs.get(`${household}/meta/reports`)) === null || _fs$get2 === void 0 ? void 0 : _fs$get2.data.backup;
+		return force || driveBackupDue(typeof (last === null || last === void 0 ? void 0 : last.day) === "string" ? last.day : null, today);
+	}
+	/** Writes today's copy (replacing one already made today) and bins the ones too old. Returns its link. */
+	function saveBackup(folder, today, content) {
+		var _files$get2;
+		const name = backupFileName(today);
+		const files = /* @__PURE__ */ new Map();
+		const found = folder.getFiles();
+		while (found.hasNext()) {
+			var _files$get;
+			const file = found.next();
+			if (!file.isTrashed()) files.set(file.getName(), [...(_files$get = files.get(file.getName())) !== null && _files$get !== void 0 ? _files$get : [], file]);
+		}
+		const created = folder.createFile(name, content.text, "application/json");
+		const old = [...(_files$get2 = files.get(name)) !== null && _files$get2 !== void 0 ? _files$get2 : [], ...backupsToDelete([...files.keys(), name]).flatMap((n) => {
+			var _files$get3;
+			return (_files$get3 = files.get(n)) !== null && _files$get3 !== void 0 ? _files$get3 : [];
+		})];
+		for (const file of old) file.setTrashed(true);
+		return created.getUrl();
+	}
+	// apps-script/src/config.ts
+	function scriptVersion() {
+		return VERSIONE_SCRIPT;
+	}
+	function property(name) {
+		var _PropertiesService$ge;
+		return ((_PropertiesService$ge = PropertiesService.getScriptProperties().getProperty(name)) !== null && _PropertiesService$ge !== void 0 ? _PropertiesService$ge : "").trim();
+	}
+	function projectId() {
+		const id = PROGETTO_FIREBASE || property("PROGETTO_FIREBASE");
+		if (!id) throw new Error("Non so su quale progetto Firebase lavorare: copia lo script dall'app (Altro > Report su Drive), che lo scrive da sola.");
+		return id;
+	}
+	function bucket() {
+		return ARCHIVIO_FOTO || property("ARCHIVIO_FOTO") || `${projectId()}.firebasestorage.app`;
+	}
+	/**
+	* The house being worked on: every job runs once per house (see
+	* eachHouse in main.ts), each in its own households/{id} and Drive folder.
+	*/
+	let current = null;
+	function setHousehold(house) {
+		current = house;
+	}
+	function currentHouse() {
+		if (!current) throw new Error("No house selected");
+		return current;
+	}
+	/** Firestore path of the current house, "households/{id}". */
+	function household() {
+		return `households/${currentHouse().id}`;
+	}
+	const TIME_ZONE = "Europe/Rome";
+	const GENERALI_ID = "generali";
+	// apps-script/src/firestore.ts
 	var FirestoreError = class extends Error {
 		constructor(status, message) {
 			super(message);
@@ -382,8 +493,7 @@ var SoSsoldi = (function(exports) {
 			}]);
 		}
 	};
-	//#endregion
-	//#region apps-script/src/gas.ts
+	// apps-script/src/gas.ts
 	/** Apps Script adapters (UrlFetchApp, OAuth token, dates in Rome). */
 	const http = (url, request) => {
 		const response = UrlFetchApp.fetch(url, {
@@ -414,8 +524,7 @@ var SoSsoldi = (function(exports) {
 	function myEmail() {
 		return Session.getEffectiveUser().getEmail();
 	}
-	//#endregion
-	//#region apps-script/src/report.ts
+	// apps-script/src/report.ts
 	function pad$1(n) {
 		return String(n).padStart(2, "0");
 	}
@@ -760,8 +869,7 @@ var SoSsoldi = (function(exports) {
 		var _name$match$, _name$match;
 		return (_name$match$ = (_name$match = name.match(/\(([^()]+)\)\.[a-z]+$/i)) === null || _name$match === void 0 ? void 0 : _name$match[1]) !== null && _name$match$ !== void 0 ? _name$match$ : null;
 	}
-	//#endregion
-	//#region apps-script/src/drive.ts
+	// apps-script/src/drive.ts
 	/**
 	* Drive layout, one root per house (all in the Drive of the account running
 	* the script):
@@ -769,6 +877,7 @@ var SoSsoldi = (function(exports) {
 	*   So'ssoldi – Report ({casa})/{anno}/  reports of every other house,
 	*     shared (view only) with that house's accounts
 	*   …/{anno}/Scontrini/{anno}-{mm}/  receipt copies
+	*   …/Backup/  weekly copies of the data, if the house wants them
 	*/
 	function isOwnersHouse() {
 		return currentHouse().owner;
@@ -818,6 +927,9 @@ var SoSsoldi = (function(exports) {
 	}
 	function yearFolder(year) {
 		return child(rootFolder(), String(year));
+	}
+	function backupFolder() {
+		return child(rootFolder(), reports.backupFolder);
 	}
 	function receiptsFolder(year, month) {
 		return child(child(yearFolder(year), reports.receiptsFolder), `${year}-${String(month).padStart(2, "0")}`);
@@ -872,8 +984,7 @@ var SoSsoldi = (function(exports) {
 		DriveApp.getFileById(spreadsheet.getId()).moveTo(folder);
 		return spreadsheet;
 	}
-	//#endregion
-	//#region apps-script/src/model.ts
+	// apps-script/src/model.ts
 	/** A nested map value, or null. */
 	function map(value) {
 		return value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Timestamp) ? value : null;
@@ -980,8 +1091,7 @@ var SoSsoldi = (function(exports) {
 		}
 		return accounts;
 	}
-	//#endregion
-	//#region src/recurring/schedule.ts
+	// src/recurring/schedule.ts
 	const INTERVAL_MONTHS = {
 		monthly: 1,
 		bimonthly: 2,
@@ -1042,8 +1152,7 @@ var SoSsoldi = (function(exports) {
 	function occurrenceId(recurringId, dueDate) {
 		return `rec_${recurringId}_${dueDate.replace(/-/g, "")}`;
 	}
-	//#endregion
-	//#region apps-script/src/recurring.ts
+	// apps-script/src/recurring.ts
 	/**
 	* Creates the due occurrences of recurring expenses, exactly like the app
 	* (src/recurring/generate.ts): same schedule code, same deterministic ids
@@ -1151,8 +1260,7 @@ var SoSsoldi = (function(exports) {
 		}
 		return result;
 	}
-	//#endregion
-	//#region apps-script/src/sheets.ts
+	// apps-script/src/sheets.ts
 	const INDIGO = "#222E50";
 	const CERULEAN = "#007991";
 	const SEAGRASS = "#439A86";
@@ -1619,8 +1727,7 @@ var SoSsoldi = (function(exports) {
 		done();
 		spreadsheet.setActiveSheet(spreadsheet.getSheetByName(s.summary));
 	}
-	//#endregion
-	//#region apps-script/src/main.ts
+	// apps-script/src/main.ts
 	/** The current house's status document, read by the app (Altro › Report). */
 	function meta() {
 		return `${household()}/meta/reports`;
@@ -1696,9 +1803,12 @@ var SoSsoldi = (function(exports) {
 	function run(job, work) {
 		const fs = firestore();
 		try {
+			var _fs$get;
 			const result = work(fs);
+			const lastError = (_fs$get = fs.get(meta())) === null || _fs$get === void 0 ? void 0 : _fs$get.data.lastError;
 			fs.merge(meta(), {
-				lastError: null,
+				...(lastError === null || lastError === void 0 ? void 0 : lastError.job) === job ? { lastError: null } : {},
+				canBackup: true,
 				scriptVersion: scriptVersion(),
 				updatedAt: now()
 			});
@@ -1819,6 +1929,24 @@ var SoSsoldi = (function(exports) {
 		console.log(`${currentHouse().id} – report annuale ${year}: ${spreadsheet.getUrl()}`);
 		return spreadsheet.getUrl();
 	}
+	/** The weekly copy on Drive, for the houses that asked for it (Altro › Backup e ripristino). */
+	function backup(fs, force) {
+		const today = todayRome();
+		if (!wantsBackup(fs, household(), today, force)) return "";
+		const content = backupContent(fs, household(), /* @__PURE__ */ new Date());
+		const url = saveBackup(backupFolder(), today, content);
+		fs.merge(meta(), {
+			backup: {
+				at: now(),
+				day: today,
+				url,
+				expenses: content.expenses
+			},
+			folderUrl: rootFolder().getUrl()
+		});
+		console.log(`${currentHouse().id} – backup di ${content.expenses} spese: ${url}`);
+		return url;
+	}
 	function lastMonth() {
 		const today = todayRome();
 		return previousMonth(Number(today.slice(0, 4)), Number(today.slice(5, 7)));
@@ -1829,20 +1957,21 @@ var SoSsoldi = (function(exports) {
 	* report is rebuilt (same file). Only after the report exists.
 	*/
 	function refreshBilancio(fs) {
-		var _fs$get;
+		var _fs$get2;
 		const year = lastYear();
 		if (year < 2026) return;
-		const seen = (_fs$get = fs.get(meta())) === null || _fs$get === void 0 ? void 0 : _fs$get.data.bilancio;
+		const seen = (_fs$get2 = fs.get(meta())) === null || _fs$get2 === void 0 ? void 0 : _fs$get2.data.bilancio;
 		if (!seen || seen.year !== year) return;
 		if (seen.stamp === yearBalances(fs, year).stamp) return;
 		console.log(`Saldi di fine anno cambiati: rifaccio il report annuale ${year}`);
 		yearly(fs, year);
 	}
-	/** Every day at dawn, for every house: occurrences of recurring expenses due by today, then last year's report if its balances changed. */
+	/** Every day at dawn, for every house: occurrences of recurring expenses due by today, then last year's report if its balances changed, then the weekly backup. */
 	function dailyJob() {
 		eachHouse(() => {
 			run("daily", generateToday);
 			run("yearly", refreshBilancio);
+			run("backup", (fs) => backup(fs, false));
 		});
 	}
 	/** On the 1st of every month, for every house: last month's report (and on 1 January last year's too). */
@@ -1890,12 +2019,18 @@ var SoSsoldi = (function(exports) {
 		if (/^\d{4}$/.test(value)) return runYearlyReport(Number(value));
 		throw new Error("Imposta la proprietà PERIODO_DA_RECUPERARE a \"AAAA-MM\" (un mese) o \"AAAA\" (un anno).");
 	}
+	/** A backup right now, without waiting a week: only for the houses that chose Drive. */
+	function eseguiBackup() {
+		const urls = byHand("backup", (fs) => backup(fs, true));
+		if (!urls.trim()) console.log(reports.noBackupWanted);
+		return urls;
+	}
 	/** Run once: installs (again) the scheduled triggers. */
 	function installaTrigger() {
 		for (const trigger of ScriptApp.getProjectTriggers()) ScriptApp.deleteTrigger(trigger);
 		ScriptApp.newTrigger("dailyJob").timeBased().everyDays(1).atHour(5).inTimezone("Europe/Rome").create();
 		ScriptApp.newTrigger("monthlyJob").timeBased().onMonthDay(1).atHour(3).inTimezone("Europe/Rome").create();
-		console.log("Trigger installati: ogni giorno alle 5 (ricorrenti), il 1° del mese alle 3 (report).");
+		console.log("Trigger installati: ogni giorno alle 5 (ricorrenti e backup), il 1° del mese alle 3 (report).");
 	}
 	/** Checks the access to Firestore, Storage and Drive for every house, and writes what it finds to the log. */
 	function verificaAccesso() {
@@ -1932,12 +2067,13 @@ var SoSsoldi = (function(exports) {
 		console.log(`${house} – Drive OK: ${rootFolder().getUrl()}`);
 		fs.merge(meta(), {
 			folderUrl: rootFolder().getUrl(),
+			canBackup: true,
 			scriptVersion: scriptVersion(),
 			updatedAt: now()
 		});
 	}
-	//#endregion
 	exports.dailyJob = dailyJob;
+	exports.eseguiBackup = eseguiBackup;
 	exports.installaTrigger = installaTrigger;
 	exports.listHouses = listHouses;
 	exports.monthlyJob = monthlyJob;
@@ -1954,5 +2090,6 @@ function monthlyJob() { return SoSsoldi.monthlyJob.apply(null, arguments) }
 function runMonthlyReport() { return SoSsoldi.runMonthlyReport.apply(null, arguments) }
 function runYearlyReport() { return SoSsoldi.runYearlyReport.apply(null, arguments) }
 function recuperaReport() { return SoSsoldi.recuperaReport.apply(null, arguments) }
+function eseguiBackup() { return SoSsoldi.eseguiBackup.apply(null, arguments) }
 function installaTrigger() { return SoSsoldi.installaTrigger.apply(null, arguments) }
 function verificaAccesso() { return SoSsoldi.verificaAccesso.apply(null, arguments) }

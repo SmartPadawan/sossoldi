@@ -11,6 +11,7 @@ import { receiptFileName, receiptIdFromName, type DetailRow } from './report'
  *   So'ssoldi – Report ({casa})/{anno}/  reports of every other house,
  *     shared (view only) with that house's accounts
  *   …/{anno}/Scontrini/{anno}-{mm}/  receipt copies
+ *   …/Backup/  weekly copies of the data, if the house wants them
  */
 
 function isOwnersHouse(): boolean {
@@ -72,6 +73,10 @@ function shared(folder: GoogleAppsScript.Drive.Folder): GoogleAppsScript.Drive.F
 
 export function yearFolder(year: number): GoogleAppsScript.Drive.Folder {
   return child(rootFolder(), String(year))
+}
+
+export function backupFolder(): GoogleAppsScript.Drive.Folder {
+  return child(rootFolder(), reports.backupFolder)
 }
 
 function receiptsFolder(year: number, month: number): GoogleAppsScript.Drive.Folder {

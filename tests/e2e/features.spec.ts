@@ -147,22 +147,114 @@ test('importare un estratto conto, riconoscere i doppioni e annullare', async ({
 
 test('il backup contiene tutto e rimette ciò che manca', async ({ house, phone }) => {
   await house.write('expenses', { a: expenseDoc({ title: 'Da salvare', date: day(-400), amountCents: 777 }) })
+  await house.write('importRules', {
+    bar: {
+      key: 'bar',
+      categoryId: 'alimentari',
+      subcategoryId: null,
+      title: 'Bar',
+      updatedBy: 'x',
+      updatedAt: new Date(),
+    },
+  })
   const anna = await phone(house.anna)
   await anna.goto('/altro/backup')
   const [download] = await Promise.all([
     anna.page.waitForEvent('download'),
-    anna.page.getByRole('button', { name: 'Esporta tutto in JSON' }).click(),
+    anna.page.getByRole('button', { name: 'Scarica il file' }).click(),
   ])
   const file = await download.path()
   const backup = JSON.parse(await readFile(file, 'utf8')) as { expenses: { title: string }[]; categories: unknown[] }
   expect(backup.expenses.map((e) => e.title)).toEqual(['Da salvare'])
   expect(backup.categories.length).toBeGreaterThan(20)
 
+  await expect.poll(async () => (await house.list('settings'))[0]?.lastManualAt).toBeTruthy()
+
   await house.remove('expenses', 'a')
+  await house.remove('importRules', 'bar')
   await anna.page.locator('input[type=file]').setInputFiles(file)
   await anna.page.getByRole('button', { name: 'Ripristina', exact: true }).click()
   await expect.poll(async () => (await house.expense('Da salvare'))?.amountCents).toBe(777)
+  await expect.poll(async () => (await house.list('importRules')).map((r) => r.title)).toEqual(['Bar'])
   await anna.goto('/movimenti')
   await anna.page.getByRole('searchbox').fill('salvare')
   await expect(anna.row('Da salvare')).toBeVisible()
+})
+
+test('il promemoria del backup: ogni quanto si vuole, per tutti e due, finché uno non scarica il file', async ({
+  house,
+  phone,
+}) => {
+  const anna = await phone(house.anna)
+  const settings = async () => (await house.list('settings'))[0]
+  await anna.goto('/altro/backup')
+  await anna.page.getByRole('switch', { name: 'Una copia ogni settimana' }).click()
+  await expect.poll(async () => (await settings())?.drive).toBe(true)
+  await anna.page.getByRole('switch', { name: 'Ricordamelo' }).click()
+  await expect.poll(async () => (await settings())?.reminderDays).toBe(30)
+  await anna.page.getByRole('button', { name: 'Altro', exact: true }).click()
+  await anna.page.getByLabel(/^Ogni quanti giorni/).fill('10')
+  await expect.poll(async () => (await settings())?.reminderDays).toBe(10)
+  expect(await settings()).toMatchObject({ drive: true, lastManualAt: null })
+
+  // Not yet: it was turned on today.
+  const card = (p: typeof anna) => p.page.getByRole('region', { name: 'È ora del backup' })
+  await anna.goto('/')
+  await expect(anna.page.getByText(/Speso a/)).toBeVisible()
+  await expect(card(anna)).toHaveCount(0)
+
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000)
+  const { id: _id, ...current } = await settings()
+  await house.write('settings', {
+    backup: { ...current, reminderSince: daysAgo(40), lastManualAt: daysAgo(11), updatedAt: new Date() },
+  })
+  const marco = await phone(house.marco)
+  await expect(card(anna)).toBeVisible()
+  await expect(card(marco)).toBeVisible()
+  // "Più tardi" counts for one phone only.
+  await marco.page.getByRole('button', { name: 'Più tardi' }).click()
+  await expect(card(marco)).toHaveCount(0)
+  await marco.goto('/')
+  await expect(marco.page.getByText(/Speso a/)).toBeVisible()
+  await expect(card(marco)).toHaveCount(0)
+  await expect(card(anna)).toBeVisible()
+
+  await Promise.all([
+    anna.page.waitForEvent('download'),
+    card(anna).getByRole('button', { name: 'Scarica il file' }).click(),
+  ])
+  await expect(card(anna)).toHaveCount(0)
+  expect(await settings()).toMatchObject({ drive: true, reminderDays: 10 })
+})
+
+test('il backup su Drive dice com’è andata l’ultima copia, o cosa manca', async ({ house, phone }) => {
+  const at = (days: number) => new Date(Date.now() - days * 86_400_000)
+  const settings = {
+    drive: true,
+    reminderDays: null,
+    reminderSince: null,
+    lastManualAt: null,
+    updatedBy: 'x',
+    updatedAt: at(0),
+  }
+  await house.write('settings', { backup: settings })
+  const anna = await phone(house.anna)
+  const main = anna.page.getByRole('main')
+  await anna.goto('/altro/backup')
+  await expect(main.getByText(/script di Google/)).toBeVisible()
+
+  await house.write('meta', { reports: { canBackup: true, scriptVersion: 'x' } })
+  await anna.goto('/altro/backup')
+  await expect(main.getByText('La prima copia arriva entro domani mattina.')).toBeVisible()
+
+  const backup = { at: at(2), day: day(-2), url: 'https://drive.google.com/file/d/x/view', expenses: 1234 }
+  await house.write('meta', { reports: { canBackup: true, scriptVersion: 'x', backup } })
+  await anna.goto('/altro/backup')
+  await expect(main.getByText(/^Ultima copia: .*1\.?234 spese\.$/)).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Apri su Drive' })).toHaveAttribute('href', backup.url)
+  await expect(main.getByRole('alert')).toHaveCount(0)
+
+  await house.write('meta', { reports: { canBackup: true, scriptVersion: 'x', backup: { ...backup, at: at(20) } } })
+  await anna.goto('/altro/backup')
+  await expect(main.getByRole('alert')).toBeVisible()
 })

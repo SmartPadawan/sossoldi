@@ -64,6 +64,8 @@ h3 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: var(--lh-tight);
+  /* A long name in a large or wide font: broken, not pushed out of the screen. */
+  overflow-wrap: break-word;
 }
 
 h1 {

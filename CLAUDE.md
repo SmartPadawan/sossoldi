@@ -87,6 +87,11 @@ Icone delle categorie: l'elenco (gruppi, nomi italiani, parole per ricerca e sug
 ricopiare lo script a tutti per niente; aggiornarla insieme a una modifica vera dello script) e `firebase-tools` 15 (la
 16 vuole Java 25 per gli emulatori e non porta altro). `playwright-core` segue `@playwright/test` (`overrides`).
 
+Skin (Altro › Aspetto › Skin): colori di partenza in `src/theme/skins.ts`, forme e caratteri in `src/styles/skins.css`, nomi in
+`it.ts` (`skins`); gli altri colori li calcola `src/theme/palette.ts`. Dopo aver cambiato `skins.ts` o `palette.ts` alzare
+`LOOK_VERSION` in `src/theme/theme.ts`, o i telefoni tengono i colori salvati. Nei componenti usare solo i token, mai colori
+o raggi fissi.
+
 `npm run test:rules` usa gli emulatori Firebase (Java 21+). Per provare l'app: `npm run emulators` +
 `npm run dev:emu` (in modalità emulatore `window.__emulatorSignIn(email, nome)` fa l'accesso senza popup).
 

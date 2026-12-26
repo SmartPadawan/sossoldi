@@ -15,7 +15,28 @@
         var choice = null
         try { choice = localStorage.getItem('sossoldi:theme') } catch (e) {}
         var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        // The skin (Altro › Aspetto › Skin), saved ready to use by src/theme/theme.ts.
+        var look = null
+        try { look = JSON.parse(localStorage.getItem('sossoldi:skin-look')) } catch (e) {}
+        if (look && look.only) dark = look.only === 'dark'
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        if (!look) return
+        try {
+          var style = document.createElement('style')
+          style.id = 'skin-colors'
+          style.textContent = look.css
+          document.head.appendChild(style)
+          document.documentElement.dataset.skin = look.skin
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.content = look.bar[dark ? 'dark' : 'light']
+          })
+          if (look.fonts) {
+            var fonts = document.createElement('link')
+            fonts.rel = 'stylesheet'
+            fonts.href = 'https://fonts.googleapis.com/css2?family=' + look.fonts + '&display=swap'
+            document.head.appendChild(fonts)
+          }
+        } catch (e) {}
       })()
     </script>
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
@@ -32,11 +53,11 @@
     />
     <!-- Boot screen, drawn before any JavaScript: same look as SplashScreen. -->
     <style>
-      html { background: #fbfbf7; }
-      :root[data-theme='dark'] { background: #161d33; }
-      .boot { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; background: #fbfbf7; }
+      html { background: var(--bg, #fbfbf7); }
+      :root[data-theme='dark'] { background: var(--bg, #161d33); }
+      .boot { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; background: var(--bg, #fbfbf7); }
       .boot img { width: 240px; max-width: 70vw; height: auto; }
-      :root[data-theme='dark'] .boot { background: #161d33; }
+      :root[data-theme='dark'] .boot { background: var(--bg, #161d33); }
     </style>
   </head>
   <body>

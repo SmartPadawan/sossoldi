@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa'
+import { buildColors } from './src/theme/palette.ts'
+import { onlyTheme, SKINS } from './src/theme/skins.ts'
 
 const baseManifest: Partial<ManifestOptions> = {
   id: '/',
@@ -64,20 +66,27 @@ const shareTarget: Partial<ManifestOptions> = {
 }
 
 /**
- * The same app with dark colors: Android paints the strip behind the gesture
+ * The same app with other colors: Android paints the strip behind the gesture
  * bar (and the launch screen) with the manifest's, so src/theme/theme.ts
- * links this one when the theme chosen is dark.
+ * links the one of the skin chosen, dark when the theme is.
  */
-function darkManifest(manifest: Partial<ManifestOptions>): Plugin {
+function colorManifests(manifest: Partial<ManifestOptions>): Plugin {
   return {
-    name: 'dark-manifest',
+    name: 'color-manifests',
     apply: 'build',
     generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'manifest-dark.webmanifest',
-        source: JSON.stringify({ ...manifest, background_color: '#161D33', theme_color: '#161D33' }),
-      })
+      const emit = (name: string, color: string) =>
+        this.emitFile({
+          type: 'asset',
+          fileName: `${name}.webmanifest`,
+          source: JSON.stringify({ ...manifest, background_color: color, theme_color: color }),
+        })
+      emit('manifest-dark', '#161D33')
+      for (const skin of SKINS.filter((s) => s.id !== 'classica')) {
+        const only = onlyTheme(skin)
+        emit(`manifest-${skin.id}`, buildColors(skin, skin, only ?? 'light')['--bg'])
+        if (!only) emit(`manifest-${skin.id}-dark`, buildColors(skin, skin, 'dark')['--bg'])
+      }
     },
   }
 }
@@ -156,7 +165,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
-      darkManifest(manifest),
+      colorManifests(manifest),
       preloadApp(),
       VitePWA({
         strategies: 'generateSW',
@@ -225,7 +234,7 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst',
               options: {
                 cacheName: 'google-fonts-files',
-                expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },

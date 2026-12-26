@@ -1,16 +1,20 @@
-import { FilmStripIcon } from '@phosphor-icons/react'
+import { FilmStripIcon, PaletteIcon } from '@phosphor-icons/react'
 import { Switch } from '../../components/Switch'
-import { copy } from '../../copy/it'
+import { copy, fill } from '../../copy/it'
 import { usePreference } from '../../hooks/usePreference'
+import { useSkin } from '../../theme/skin'
+import { onlyTheme, skinOf } from '../../theme/skins'
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../../theme/theme'
 import styles from '../MoreScreen.module.css'
 import { MenuGroup } from './MenuGroup'
 import { SettingsPage } from './SettingsPage'
 
-/** Altro › Aspetto: theme and home view stay on this phone; animations are shared. */
+/** Altro › Aspetto: theme, skin and home view stay on this phone; animations are shared. */
 export function AppearanceScreen() {
   const [showSplit, setShowSplit] = usePreference('showSplitByMember')
   const theme = useThemeChoice()
+  const { skin } = useSkin()
+  const only = onlyTheme(skinOf(skin))
   const themes: { value: ThemeChoice; label: string }[] = [
     { value: 'light', label: copy.more.themeLight },
     { value: 'dark', label: copy.more.themeDark },
@@ -38,11 +42,21 @@ export function AppearanceScreen() {
             ))}
           </div>
         </fieldset>
-        <p className={styles.muted}>{copy.more.phoneOnly}</p>
+        <p className={styles.muted}>
+          {only
+            ? fill(only === 'dark' ? copy.skins.onlyDark : copy.skins.onlyLight, { nome: copy.skins.names[skin] })
+            : copy.more.phoneOnly}
+        </p>
       </section>
 
       <MenuGroup
         items={[
+          {
+            to: '/altro/aspetto/skin',
+            icon: PaletteIcon,
+            title: copy.more.skin,
+            hint: fill(copy.more.skinHint, { nome: copy.skins.names[skin] }),
+          },
           {
             to: '/altro/aspetto/animazioni',
             icon: FilmStripIcon,

@@ -1,0 +1,283 @@
+/*
+ * The skins of Altro › Aspetto › Skin: fonts, corners, shadows, decorations.
+ * Colors come from src/theme/palette.ts, so everything here uses the tokens and
+ * follows the base and accent chosen. [data-skin] is on <html>, and on the
+ * previews of the page that offers them. The attribute is repeated to win over
+ * the dark theme of tokens.css.
+ *
+ * Decorations (drawn by #root in global.css):
+ *   --page-pattern   layers of `background` under every page
+ *   --frieze*        a strip at the very top, inside the page's own margin
+ *   --font-amount    numbers and small headings, where the display font is hard to read small
+ *   --display-glow   a light around titles and amounts
+ *   --hero-mask      the shape of the month's card in Home
+ */
+
+/* Carta termica: spigoli vivi, cifre da registratore di cassa, il totale strappato in fondo. */
+[data-skin='scontrino'][data-skin] {
+  --font-display: 'IBM Plex Mono', ui-monospace, 'Roboto Mono', monospace;
+  --font-body: 'IBM Plex Sans Condensed', 'Roboto Condensed', system-ui, sans-serif;
+  --fs-32: 1.75rem;
+  --fs-24: 1.375rem;
+  --fs-20: 1.125rem;
+  --radius-field: 3px;
+  --radius-card: 2px;
+  --radius-sheet: 4px;
+  --radius-pill: 4px;
+  --shadow-card: 0 1px 0 var(--border), 0 2px 5px rgba(0, 0, 0, 0.07);
+  --shadow-nav: none;
+  --hero-mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 5.5px) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 50% 100% / 12px 6px repeat-x;
+  --hero-end: 6px;
+}
+
+/* Fogli a quadretti, con il margine rosso, e titoli scritti a mano. */
+[data-skin='quaderno'][data-skin] {
+  --rule: color-mix(in srgb, var(--primary) 11%, transparent);
+  --font-display: 'Playpen Sans', 'Comic Neue', system-ui, sans-serif;
+  --fs-32: 1.875rem;
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-sheet: 18px;
+  --shadow-card: 0 0 0 1.5px color-mix(in srgb, var(--primary) 32%, transparent);
+  --shadow-nav: none;
+  --page-pattern:
+    linear-gradient(color-mix(in srgb, var(--danger) 45%, transparent) 0 0) 9px 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--rule) 1px, transparent 0) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 0) 0 0 / 20px 20px;
+}
+
+/* Piastrelle: un fregio in cima, card con il doppio filetto dei piatti dipinti. */
+[data-skin='maiolica'][data-skin] {
+  --font-display: 'Gloock', Georgia, 'Noto Serif', serif;
+  --font-body: 'Mulish', system-ui, sans-serif;
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 20px;
+  --shadow-card:
+    0 0 0 1.5px color-mix(in srgb, var(--primary) 60%, transparent), inset 0 0 0 3px var(--surface),
+    inset 0 0 0 4px color-mix(in srgb, var(--primary) 28%, transparent);
+  --shadow-sheet: none;
+  --shadow-nav: none;
+  --frieze-height: 16px;
+  --frieze: linear-gradient(90deg, var(--primary) 50%, var(--accent) 0) 0 0 / 32px 100%;
+  --frieze-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M0 0h32v2H0zM0 14h32v2H0zM8 3.5q1 3.5 4.5 4.5Q9 9 8 12.5 7 9 3.5 8 7 7 8 3.5zM24 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3C/svg%3E")
+    0 0 / 32px 16px;
+}
+
+/* Alluminio e caffè: spigoli appena smussati e un filo di luce sul bordo. */
+[data-skin='moka'][data-skin] {
+  --font-display: 'Jost', 'Century Gothic', system-ui, sans-serif;
+  --font-body: 'Jost', 'Century Gothic', system-ui, sans-serif;
+  --radius-field: 8px;
+  --radius-card: 10px;
+  --radius-sheet: 14px;
+  --radius-pill: 10px;
+  --shine: rgba(255, 255, 255, 0.85);
+  --shadow-card: inset 0 1px 0 var(--shine), 0 1px 1px rgba(30, 18, 10, 0.14), 0 10px 18px -8px rgba(30, 18, 10, 0.28);
+  --shadow-nav: inset 0 1px 0 var(--shine);
+  --page-pattern: linear-gradient(170deg, var(--surface), transparent 260px);
+}
+
+[data-skin='moka'][data-theme='dark'],
+[data-theme='dark'] [data-skin='moka'][data-skin] {
+  --shine: rgba(255, 255, 255, 0.09);
+}
+
+/* Carta rosa: niente card, solo i filetti di una prima pagina. */
+[data-skin='edicola'][data-skin] {
+  --font-display: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Source Serif 4', Georgia, 'Noto Serif', serif;
+  --fs-32: 2.5rem;
+  --fs-24: 1.75rem;
+  --fs-20: 1.5rem;
+  --title-case: uppercase;
+  --radius-field: 0px;
+  --radius-card: 0px;
+  --radius-sheet: 0px;
+  --radius-pill: 0px;
+  --shadow-card: 0 -3px 0 var(--text), 0 1px 0 var(--text);
+  --shadow-nav: 0 -2px 0 var(--text);
+  --frieze-height: 9px;
+  --frieze: linear-gradient(var(--text) 0 5px, transparent 0 7px, var(--text) 0 8px, transparent 0);
+}
+
+/* La tenda a righe del bagno, tutto tondo. */
+[data-skin='lido'][data-skin] {
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --radius-field: 16px;
+  --radius-card: 26px;
+  --radius-sheet: 34px;
+  --shadow-card: 0 10px 22px -10px color-mix(in srgb, var(--primary) 45%, transparent);
+  --shadow-nav: none;
+  --frieze-height: 18px;
+  --frieze: linear-gradient(90deg, var(--primary) 50%, var(--accent) 0) 0 0 / 40px 100%;
+  --frieze-mask:
+    linear-gradient(#000 0 0) 0 0 / 100% 8px no-repeat,
+    radial-gradient(circle at 50% 8px, #000 9.5px, transparent 10px) 0 0 / 20px 100%;
+}
+
+[data-theme='dark'] [data-skin='lido'][data-skin],
+[data-skin='lido'][data-theme='dark'] {
+  --shadow-card: none;
+}
+
+/* ---- Dark only ---- */
+
+/* Insegne accese: tubi magenta e ciano, e una griglia che sfuma nel buio. */
+[data-skin='neon'][data-skin] {
+  --rule: color-mix(in srgb, var(--primary) 10%, transparent);
+  --font-display: 'Chakra Petch', 'Roboto Condensed', system-ui, sans-serif;
+  --font-body: 'Chakra Petch', 'Roboto Condensed', system-ui, sans-serif;
+  --radius-field: 4px;
+  --radius-card: 6px;
+  --radius-sheet: 10px;
+  --radius-pill: 6px;
+  --display-glow: 0 0 14px color-mix(in srgb, var(--primary) 60%, transparent);
+  --shadow-card:
+    0 0 0 1px color-mix(in srgb, var(--primary) 65%, transparent),
+    0 4px 22px -4px color-mix(in srgb, var(--primary) 45%, transparent);
+  --shadow-nav: 0 -1px 0 var(--accent), 0 -6px 22px -4px color-mix(in srgb, var(--accent) 45%, transparent);
+  --page-pattern:
+    linear-gradient(transparent 60px, var(--bg) 460px), linear-gradient(var(--rule) 1px, transparent 0) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 0) 0 0 / 32px 32px;
+  --frieze-height: 3px;
+  --frieze: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+/* Un monitor a fosfori: caratteri a pixel e le righe dello schermo. */
+[data-skin='terminale'][data-skin] {
+  --font-display: 'VT323', ui-monospace, 'Roboto Mono', monospace;
+  --font-body: 'Share Tech Mono', ui-monospace, 'Roboto Mono', monospace;
+  --title-case: uppercase;
+  --radius-field: 0px;
+  --radius-card: 0px;
+  --radius-sheet: 0px;
+  --radius-pill: 0px;
+  --display-glow: 0 0 8px color-mix(in srgb, var(--primary) 50%, transparent);
+  --shadow-card: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent);
+  --shadow-nav: none;
+  --page-pattern: repeating-linear-gradient(
+    color-mix(in srgb, var(--primary) 5%, transparent) 0 1px,
+    transparent 0 3px
+  );
+}
+
+/* L'ardesia della trattoria: gesso mal cancellato e titoli tratteggiati. */
+[data-skin='lavagna'][data-skin] {
+  --font-display: 'Cabin Sketch', 'Cabin', system-ui, sans-serif;
+  --font-body: 'Cabin', system-ui, sans-serif;
+  /* Chalk is for the big letters. */
+  --font-amount: var(--font-body);
+  --radius-field: 10px;
+  --radius-card: 12px;
+  --radius-sheet: 18px;
+  --shadow-card: 0 0 0 1.5px color-mix(in srgb, var(--text) 38%, transparent);
+  --shadow-nav: none;
+  --page-pattern:
+    radial-gradient(90% 180px at 20% 120px, color-mix(in srgb, var(--primary) 6%, transparent), transparent),
+    radial-gradient(80% 140px at 85% 420px, color-mix(in srgb, var(--primary) 5%, transparent), transparent);
+}
+
+/* Stelle ferme, una velatura di Via Lattea, filetti sottili. */
+[data-skin='planetario'][data-skin] {
+  --star: color-mix(in srgb, var(--text) 75%, transparent);
+  --font-display: 'Marcellus', Georgia, 'Noto Serif', serif;
+  --font-body: 'Mulish', system-ui, sans-serif;
+  --radius-field: 12px;
+  --radius-card: 18px;
+  --radius-sheet: 28px;
+  --shadow-card: 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+  --shadow-nav: none;
+  --page-pattern:
+    radial-gradient(circle, var(--star) 0.8px, transparent 1.3px) 12px 18px / 118px 134px,
+    radial-gradient(circle, var(--star) 0.6px, transparent 1.1px) 70px 60px / 86px 98px,
+    radial-gradient(circle, var(--accent) 1px, transparent 1.6px) 150px 34px / 210px 260px,
+    linear-gradient(155deg, transparent 10%, color-mix(in srgb, var(--primary) 9%, transparent) 30%, transparent 55%) 0
+      0 / 100% 640px no-repeat;
+}
+
+/* ---- Light only ---- */
+
+/* La tavola tecnica: carta millimetrata, righello in cima, linee sottili. */
+[data-skin='blueprint'][data-skin] {
+  --rule: color-mix(in srgb, var(--primary) 8%, transparent);
+  --rule-strong: color-mix(in srgb, var(--primary) 16%, transparent);
+  --font-display: 'Saira Semi Condensed', 'Roboto Condensed', system-ui, sans-serif;
+  --font-body: 'Saira Semi Condensed', 'Roboto Condensed', system-ui, sans-serif;
+  --title-case: uppercase;
+  --radius-field: 0px;
+  --radius-card: 0px;
+  --radius-sheet: 0px;
+  --radius-pill: 0px;
+  --shadow-card: 0 0 0 1.5px var(--primary);
+  --shadow-nav: 0 -1.5px 0 var(--primary);
+  --page-pattern:
+    linear-gradient(var(--rule-strong) 1px, transparent 0) 0 0 / 50px 50px,
+    linear-gradient(90deg, var(--rule-strong) 1px, transparent 0) 0 0 / 50px 50px,
+    linear-gradient(var(--rule) 1px, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 0) 0 0 / 10px 10px;
+  --frieze-height: 14px;
+  --frieze:
+    linear-gradient(90deg, var(--primary) 1.5px, transparent 0) 0 0 / 50px 100% repeat-x,
+    linear-gradient(90deg, var(--primary) 1px, transparent 0) 0 0 / 10px 7px repeat-x;
+}
+
+/* China su cartoncino: il retino delle sezioni e la calligrafia da progetto. */
+[data-skin='architetto'][data-skin] {
+  --font-display: 'Architects Daughter', 'Comic Neue', system-ui, sans-serif;
+  --font-body: 'Work Sans', system-ui, sans-serif;
+  --fs-32: 1.875rem;
+  --radius-field: 0px;
+  --radius-card: 0px;
+  --radius-sheet: 0px;
+  --radius-pill: 0px;
+  --shadow-card: 0 0 0 1px var(--text);
+  --shadow-nav: 0 -1px 0 var(--text);
+  --frieze-height: 12px;
+  --frieze:
+    linear-gradient(var(--text) 0 0) 0 100% / 100% 1.5px no-repeat,
+    repeating-linear-gradient(-45deg, var(--text) 0 1px, transparent 0 6px);
+}
+
+/* Macchie d'acqua e colore, bordi morbidi. */
+[data-skin='acquerello'][data-skin] {
+  --font-display: 'Bellota', 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --radius-field: 16px;
+  --radius-card: 22px;
+  --radius-sheet: 32px;
+  --shadow-card: 0 8px 26px -12px color-mix(in srgb, var(--primary) 40%, transparent);
+  --shadow-nav: none;
+  --page-pattern:
+    radial-gradient(58% 150px at 96% 40px, var(--accent-wash) 30%, transparent),
+    radial-gradient(64% 190px at 0% 90px, color-mix(in srgb, var(--primary) 15%, transparent) 35%, transparent),
+    radial-gradient(70% 220px at 100% 520px, color-mix(in srgb, var(--primary) 11%, transparent) 30%, transparent),
+    radial-gradient(60% 200px at 5% 760px, var(--accent-wash) 30%, transparent);
+}
+
+/* La tavola di un vecchio libro di botanica, con un rametto in cima. */
+[data-skin='erbario'][data-skin] {
+  --font-display: 'Libre Caslon Text', Georgia, 'Noto Serif', serif;
+  --font-body: 'Libre Caslon Text', Georgia, 'Noto Serif', serif;
+  --fs-32: 1.75rem;
+  --fs-24: 1.375rem;
+  --fs-20: 1.125rem;
+  --fs-17: 1rem;
+  --fs-15: 0.875rem;
+  --title-style: italic;
+  --radius-field: 6px;
+  --radius-card: 4px;
+  --radius-sheet: 10px;
+  --shadow-card:
+    0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent), inset 0 0 0 3px var(--surface),
+    inset 0 0 0 3.5px color-mix(in srgb, var(--primary) 30%, transparent);
+  --shadow-sheet: none;
+  --shadow-nav: none;
+  --frieze-height: 18px;
+  --frieze: var(--primary);
+  --frieze-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18'%3E%3Cpath d='M0 10q12-5 24 0t24 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M10 7.5q-1-6 5-7 1 6-5 7zM18 8.5q6-4 9-1-4 4-9 1zM6 8.5q-1 7 5 8 0-6-5-8zM32 11.5q-2 6 4 6.5 1-6-4-6.5zM38 12q0-7 6-7 0 6-6 7z'/%3E%3C/svg%3E")
+    0 0 / 48px 18px;
+}

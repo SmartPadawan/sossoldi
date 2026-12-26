@@ -6,7 +6,7 @@
   place-items: center;
   padding: var(--gutter);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, rgba(233, 217, 133, 0.45), var(--scrim) 75%);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 45%, transparent), var(--scrim) 75%);
 }
 
 .card {

@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './skins.css';
 
 *,
 *::before,
@@ -25,11 +26,35 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* Their display font comes in one weight, already heavy: no fake bold on top. */
+:is([data-skin='maiolica'], [data-skin='lido'], [data-skin='planetario'], [data-skin='architetto'], [data-skin='terminale']) {
+  font-synthesis-weight: none;
+}
+
 #root {
   max-width: var(--app-max-width);
   min-height: 100dvh;
+  position: relative;
   margin: 0 auto;
-  background: var(--bg);
+  background: var(--page-pattern, none), var(--bg);
+}
+
+/* These fonts run small: written at the height of the others. */
+[data-skin='terminale'] {
+  font-size-adjust: 0.49;
+}
+
+/* The skins' decoration at the top of every page (styles/skins.css). */
+#root::before {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  right: 0;
+  left: 0;
+  height: var(--frieze-height, 0px);
+  background: var(--frieze, none);
+  mask: var(--frieze-mask, none);
+  content: '';
+  pointer-events: none;
 }
 
 h1,
@@ -39,6 +64,12 @@ h3 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: var(--lh-tight);
+}
+
+h1 {
+  font-style: var(--title-style, normal);
+  text-shadow: var(--display-glow, none);
+  text-transform: var(--title-case, none);
 }
 
 p {
@@ -88,8 +119,9 @@ a {
 }
 
 .amount {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
+  text-shadow: var(--display-glow, none);
+  font-family: var(--font-amount, var(--font-display));
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .visually-hidden {

@@ -8,7 +8,7 @@
   gap: var(--space-2);
   padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--gutter) var(--space-2);
   background: var(--warning);
-  color: var(--on-accent);
+  color: var(--on-warning);
   font-size: var(--fs-13);
   font-weight: 700;
 }

@@ -490,6 +490,17 @@ Definisci i token in `src/styles/tokens.css` con i valori per il tema chiaro e i
 
 Note sul contrasto: Seagrass `#439A86` su bianco non basta per il testo (3,4:1), quindi per testi e icone di successo usa `--success`. Il Light Gold va usato solo come sfondo con testo Space Indigo, mai come colore del testo.
 
+### 12.2 bis Skin
+
+In Altro › Aspetto › Skin si sceglie lo stile dell'app, solo per quel telefono. "Classica" è quella descritta qui. Le altre
+cambiano caratteri, forme, ombre, decorazioni e colori: Scontrino, Quaderno, Maiolica, Moka, Edicola, Lido (chiare e
+scure); Neon, Terminale, Lavagna, Planetario (solo scure); Blueprint, Architetto, Acquerello, Erbario (solo chiare).
+Quelle con un solo tema lo impongono, qualunque sia la scelta in Tema.
+
+In ogni skin si cambiano il **colore base** (pulsanti, link, sfumatura di sfondi e testi) e il **colore accento** (pulsante
+"+", evidenziazioni), da un elenco o con il selettore. Tutti gli altri colori si ricavano da questi due, e si correggono da
+soli finché il contrasto è WCAG AA. I colori delle categorie restano quelli della sezione 12.3, corretti solo dove servisse.
+
 ### 12.3 Colori delle categorie
 Palette di 12 colori pastello coordinati con la base, ognuno con una variante per il tema scuro, tra cui scegliere nelle impostazioni. Parti da: Cerulean, Seagrass, Light Gold, Celadon, Space Indigo (nel tema scuro sostituito da una variante chiara), più pesca `#F2A07B`, lavanda `#9C8ADE`, rosa `#E88FA6`, cielo `#7FB7E6`, sabbia `#C9B27C`, salvia `#8FB996`, corallo `#E8836B`. Verifica che ogni colore abbia almeno 3:1 di contrasto con la superficie in entrambi i temi e correggi le varianti dove serve. Assegna colori diversi alle categorie iniziali.
 

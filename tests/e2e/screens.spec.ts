@@ -25,6 +25,7 @@ const SCREENS: [path: string, text: string | RegExp][] = [
   ['/altro/report', 'Ancora nessun report'],
   ['/altro/backup', 'Scarica il file'],
   ['/altro/aspetto', 'Come il telefono'],
+  ['/altro/aspetto/skin', 'Colore accento'],
   ['/altro/aspetto/animazioni', /Animazioni/],
   ['/altro/novita', 'In questa versione'],
   ['/altro/stato', 'I dettagli'],

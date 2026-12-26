@@ -4,9 +4,13 @@
  * Light theme is the default; the dark one applies with data-theme="dark" on
  * <html>, set before the first paint (index.html) from Altro › Extra › Tema:
  * light, dark or like the phone (src/theme/theme.ts).
+ * This is the "classica" skin; the others change these same properties
+ * (src/styles/skins.css, src/theme/skins.ts). [data-skin] inside the page is
+ * for their previews.
  */
 
-:root {
+:root,
+[data-skin='classica'] {
   color-scheme: light;
 
   /* ---- Base palette (reference only, use the semantic tokens below) ---- */
@@ -30,8 +34,9 @@
   /* Text/icons for success: Seagrass itself is only for fills and charts. */
   --success: #2f7a69;
   --soft: #bcd8c1;
-  /* Warning is a background: always pair it with --on-accent text. */
+  /* Warning is a background: always pair it with --on-warning text. */
   --warning: #e9d985;
+  --on-warning: #222e50;
   --danger: #b54630;
   --border: rgba(34, 46, 80, 0.12);
   --scrim: rgba(22, 29, 51, 0.45);
@@ -127,7 +132,8 @@
   --dur-slow: 420ms;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-theme='dark'] [data-skin='classica'] {
   color-scheme: dark;
   --bg: #161d33;
   --surface: #1e2842;

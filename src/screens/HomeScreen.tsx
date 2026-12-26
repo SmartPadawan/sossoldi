@@ -86,7 +86,7 @@ export function HomeScreen() {
 
       <RefusedWritesCard />
 
-      <section className={styles.card} aria-labelledby="home-total">
+      <section className={`${styles.card} ${styles.hero}`} aria-labelledby="home-total">
         <h2 id="home-total" className={styles.label}>
           {fill(copy.home.monthTotal, { mese: month })}
         </h2>

@@ -35,6 +35,7 @@ const ProfileScreen = lazy(() => import('./screens/more/ProfileScreen').then((m)
 const AppearanceScreen = lazy(() =>
   import('./screens/more/AppearanceScreen').then((m) => ({ default: m.AppearanceScreen })),
 )
+const SkinScreen = lazy(() => import('./screens/more/SkinScreen').then((m) => ({ default: m.SkinScreen })))
 const ImportHistoryScreen = lazy(() =>
   import('./screens/more/ImportHistoryScreen').then((m) => ({ default: m.ImportHistoryScreen })),
 )
@@ -74,6 +75,7 @@ const router = createBrowserRouter([
       { path: 'altro', element: <MoreScreen /> },
       { path: 'altro/profilo', element: <Lazy><ProfileScreen /></Lazy> },
       { path: 'altro/aspetto', element: <Lazy><AppearanceScreen /></Lazy> },
+      { path: 'altro/aspetto/skin', element: <Lazy><SkinScreen /></Lazy> },
       { path: 'altro/aspetto/animazioni', element: <Lazy><AnimationsScreen /></Lazy> },
       { path: 'altro/animazioni', element: <Navigate to="/altro/aspetto/animazioni" replace /> },
       { path: 'altro/backup', element: <Lazy><BackupScreen /></Lazy> },

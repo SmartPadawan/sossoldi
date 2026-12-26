@@ -19,7 +19,7 @@
   margin: 0 auto;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-sheet, var(--shadow-card));
 }
 
 .auto {

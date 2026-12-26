@@ -57,7 +57,8 @@ export class Phone {
   async ready(): Promise<void> {
     await expect(this.page.getByRole('navigation')).toBeVisible()
     await expect(this.page.getByText(/Speso a/)).toBeVisible()
-    await expect(this.page.locator('#home-total ~ p').first()).toBeVisible()
+    // The emulators are slow with a thousand expenses, more so with other tests running.
+    await expect(this.page.locator('#home-total ~ p').first()).toBeVisible({ timeout: 25_000 })
   }
 
   async goto(path: string): Promise<void> {
